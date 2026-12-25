@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookit</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfaf4;--ink:#1f3a6e;--text:#26262b;--rule:#c5d3e6;--red:#c4525a;--note:#fdf0a8;--cover:#6d4c35}
+body.night{--paper:#222631;--ink:#b9ccf5;--text:#ecebe5;--rule:#414a60;--red:#d9818a;--note:#4b4526;--cover:#15171d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--cover);color:var(--text);font:17px/32px Sarabun,sans-serif}
+header,main{max-width:640px;margin:0 auto;background:var(--paper);position:relative}
+header{margin-top:14px;padding:28px 16px 12px 52px;border-radius:4px 12px 0 0;border-bottom:2px solid var(--red)}
+main{padding:16px 16px 90px 52px;margin-bottom:14px;border-radius:0 0 12px 4px}
+header:before,main:before{content:"";position:absolute;top:0;bottom:0;left:38px;border-left:1.5px solid var(--red)}
+header:after,main:after{content:"";position:absolute;top:0;bottom:0;left:8px;width:18px;background:radial-gradient(circle,var(--cover) 6px,transparent 7px) 0 0/18px 64px}
+h1,h2,h3,#go,#slot{font-family:Mali,cursive;color:var(--ink)}
+h1{font-size:2.6rem;line-height:1.3;margin:0}header p{margin:0}
+h2{font-size:1.7rem;line-height:1.5;margin:8px 0}
+h3{font-size:1.25rem;margin:32px 0 0;border-bottom:1px solid var(--rule)}
+a,summary{color:var(--ink)}summary{cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--ink);border-radius:6px;padding:4px 10px}
+option{color:#222;background:#fff}button{cursor:pointer}
+#pick,#go,textarea{width:100%}
+#go{font-size:1.3rem;padding:8px;background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+figure{margin:0}#photo{width:100%;height:250px;object-fit:cover;display:block;border:8px solid #fff;box-shadow:0 1px 5px #0004;transform:rotate(-1deg)}
+#nophoto{height:120px;display:grid;place-items:center;border:1px dashed var(--ink)}
+figcaption{font-size:.8rem}
+#card{margin-top:24px;border-top:2px solid var(--ink);padding-top:16px}
+ul{list-style:none;padding:0;margin:0}li,#body p{border-bottom:1px solid var(--rule)}
+#body p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#body label{display:flex;gap:10px;align-items:baseline}
+input{accent-color:var(--ink)}input:checked+span{text-decoration:line-through;opacity:.65}
+#body p.tip{background:var(--note);padding:8px 12px;margin:16px 0;border:0;transform:rotate(-.6deg)}
+#body h3{scroll-margin-top:90px}
+#jump{display:flex;flex-wrap:wrap;gap:6px}#jump button{font-size:.85rem;border:0;text-decoration:underline;padding:0 4px}
+.timer{font-size:.85rem;line-height:1.6;margin-left:8px;padding:0 8px}
+.timer.done{background:var(--note)}
+#ready{position:sticky;top:0;background:var(--paper);z-index:2;padding:6px 0}
+#pot{display:block;text-align:center;border:2px dashed var(--ink);border-radius:6px}
+#pot.hit{background:var(--note)}#bar{width:100%;accent-color:var(--ink)}
+.grab{touch-action:none;cursor:grab;padding:0 8px;user-select:none}
+.ghost{position:fixed;z-index:20;pointer-events:none;background:var(--note);padding:4px 10px}
+#stars button{border:0;color:#d39a16;font-size:1.8rem;padding:0 3px}
+textarea{min-height:80px}
+#fridge label{display:inline-block;margin-right:10px}
+details{margin-top:16px;border-bottom:1px solid var(--rule)}
+details p{overflow-wrap:anywhere}
+#slot{min-height:80px;display:grid;place-items:center;text-align:center;font-size:1.5rem;border-block:2px solid var(--ink);margin:16px 0}
+#chef{position:fixed;right:8px;bottom:8px;z-index:8;pointer-events:none;background:var(--note);padding:4px 12px;max-width:75%;box-shadow:0 1px 4px #0004}
+#chef:empty,#boil,.spark,.rail{display:none}
+</style>
+<style>
+body{background:#e9eee9 linear-gradient(#cdd8d1 2px,transparent 2px) 0 0/48px 48px;background-image:linear-gradient(#cdd8d1 2px,transparent 2px),linear-gradient(90deg,#cdd8d1 2px,transparent 2px)}
+body.night{background-color:#1b211f;background-image:none}
+header,main{background:transparent}header:before,header:after,main:before,main:after{display:none}
+header{margin-top:0;padding:20px 16px 12px;text-align:center;border:0;border-bottom:14px solid #9b6b43;border-radius:0}
+main{padding:16px 12px 90px}
+.bar,#card,details{background:var(--paper);padding:12px;border-radius:8px}
+details{margin-top:12px}
+#card{border:0;border-bottom:12px solid #9b6b43}
+#ready{position:static;background:#b98a5e;padding:10px;border-radius:10px;text-align:center;color:#26180e}
+#tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{padding:4px;border:0;background:#fffdf8;color:#26262b;border-radius:10px;line-height:1.4;font-size:.8rem;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #0003}
+.item .pic{display:grid;place-items:center;height:70px;font-size:2.4rem}
+.item img{width:100%;height:70px;object-fit:cover;border-radius:7px;pointer-events:none}
+.item.in{opacity:.35}
+#pot{display:block;width:220px;height:110px;margin:28px auto 0;padding-top:36px;border:0;border-radius:8px 8px 60px 60px;background:#565c63;color:#fff;border-top:12px solid #9aa1a8;position:relative;line-height:1.4}
+#pot.hit{background:#2f6b45;color:#fff;transform:scale(1.06)}
+.flame{height:14px;width:170px;margin:4px auto;background:radial-gradient(ellipse at bottom,#ffb020 30%,#e4572e 55%,transparent 70%) 0 0/34px 14px}
+.ghost{width:96px;padding:0;background:none}
+#credits{font-size:.75rem;line-height:1.6}
+</style>
+<style>
+/* ธีมครัวอบอุ่น */
+:root{--paper:#fffaf0;--ink:#4a2f1c;--text:#33291f;--rule:#e2d2b4;--red:#a84f32;--note:#f8e7a6;--leaf:#5d7a3a}
+body.night{--paper:#2e2620;--ink:#f1d9b5;--text:#f3ece0;--rule:#55463a;--red:#e09070;--note:#54471f;--leaf:#9dbb72}
+body{background:#efe4cc;background-image:linear-gradient(#dccdae 2px,transparent 2px),linear-gradient(90deg,#dccdae 2px,transparent 2px);background-size:44px 44px}
+body.night{background:#201a15}
+header,main{max-width:760px}
+header{background:repeating-linear-gradient(90deg,#8a5a35 0 70px,#7d5030 70px 72px);border-bottom:16px solid #5c3a21;box-shadow:0 6px 8px #0003}
+header h1{display:inline-block;background:#fff6e2;color:#4a2f1c;padding:2px 28px;border:4px double #8a5a35;border-radius:14px}
+header p{color:#fff6e2;margin-top:6px}
+#scene{display:block;width:100%;height:auto;margin-bottom:12px;border-radius:10px;box-shadow:0 5px 10px #0003}
+main{background:linear-gradient(#c9955f,#b98350)}
+body.night main{background:#4a3424}
+.bar{border-bottom:8px solid #8a5a35}
+#tags{display:flex;gap:8px;justify-content:center;margin:18px 0 10px;border-top:8px solid #6b4429;padding-top:10px;flex-wrap:wrap}
+#tags button{background:var(--paper);font-family:Mali,cursive;border:2px solid #6b4429;box-shadow:0 3px 0 #0003}
+#tags button[aria-pressed=true]{background:var(--leaf);color:var(--paper)}
+#menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:330px;overflow:auto;padding:4px 2px 10px}
+#menu button{background:var(--paper);border:0;border-top:7px solid var(--leaf);text-align:left;line-height:1.5;font-size:.9rem;box-shadow:0 3px 5px #0004}
+#card{background:var(--paper) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);border:0;border-left:16px solid #7d5030;border-radius:6px 14px 14px 6px;box-shadow:4px 5px 0 #efe2c6,6px 8px 10px #0004;scroll-margin-top:8px}
+#body p,#body li,h2,h3{background-color:var(--paper)}
+#body p.tip{background:var(--note)}
+#ready{background:repeating-linear-gradient(0deg,#e0b783 0 22px,#d5a970 22px 24px);border:3px solid #9b6b43;border-radius:22px}
+body.night #ready{background:#7a5636;color:#fff}
+#go{background:var(--leaf);border-color:var(--leaf);color:var(--paper);box-shadow:0 4px 0 #0004}
+details{border-bottom:6px solid #8a5a35}
+</style>
+<style>
+/* เตาแก๊ส + สลอตเมนู */
+#slot{display:block;min-height:0;background:#cfd4d6;border:0;border-bottom:12px solid #8d979c;border-radius:14px;padding:14px;color:#26262b;scroll-margin-top:8px}
+#reel{height:154px;overflow:hidden;position:relative;background:#fffaf0;border:5px solid #5c3a21;border-radius:10px}
+#reel:after{content:"";position:absolute;left:0;right:0;top:48px;height:48px;border-block:3px solid #a84f32;background:#f8e7a622;box-shadow:0 -44px 24px -12px #0003 inset}
+#strip div{height:48px;line-height:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;font-size:1.15rem;color:#4a2f1c}
+#fire{display:flex;justify-content:center;gap:4px;height:34px;margin-top:10px;align-items:flex-end}
+#fire i{width:14px;height:30px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff 0 12%,#58b6ff 40%,#2d5fd0 75%);transform-origin:bottom;transform:scaleY(0);transition:transform .25s}
+#slot.lit #fire i{animation:flick .22s infinite alternate}
+#fire i:nth-child(odd){animation-delay:.11s!important}
+@keyframes flick{from{transform:scaleY(.65)}to{transform:scaleY(1)}}
+#burner{height:10px;width:200px;margin:0 auto;background:#3b3b3b;border-radius:6px}
+#knob{width:60px;height:60px;margin:12px auto 0;border-radius:50%;background:#2f2d2b;border:5px solid #777;position:relative;transition:transform .5s}
+#knob:after{content:"";position:absolute;left:22px;top:3px;width:6px;height:20px;border-radius:3px;background:#fff}
+#slot.on #knob{transform:rotate(120deg)}
+#gas{display:block;text-align:center;font-size:1rem}
+</style>
+<style>
+/* ลูกบิดเตาแก๊ส */
+#stove{flex-basis:100%;display:flex;justify-content:center;padding:14px;border-radius:12px;background:linear-gradient(#d9dee0,#aab3b7)}
+#go{position:relative;width:104px;height:104px;padding:0;border-radius:50%;border:8px solid #6f777b;background:radial-gradient(circle,#55514e 0 45%,#2b2927 70%);box-shadow:0 6px 0 #0004,0 8px 12px #0005;transition:transform .5s}
+#go:before{content:"";position:absolute;left:38px;top:4px;width:12px;height:80px;border-radius:7px;background:linear-gradient(#ff7a45 0 24px,#77716c 24px)}
+#go:hover{filter:brightness(1.15)}
+#go:active{transform:rotate(30deg)}
+#go:disabled{transform:rotate(120deg);opacity:1;cursor:default}
+</style>
+<style>
+/* ไฮไลต์ลูกบิดสุ่ม */
+#stove{flex-direction:column;align-items:center;gap:14px;padding:26px 14px 10px;background:radial-gradient(circle at 50% 45%,#fff3b0 0,#ffb347 22%,#5a4334 60%,#2e231d 100%);box-shadow:inset 0 0 24px #0008,0 6px 14px #0006}
+#go{border-color:#fff4d6;box-shadow:0 0 0 5px #ff8a2a,0 0 28px 12px #ffc247,0 14px 16px #000a,inset 0 4px 8px #fff5,inset 0 -8px 10px #0008;animation:glow 1.2s ease-in-out infinite alternate}
+#go:disabled{animation:none}
+@keyframes glow{to{box-shadow:0 0 0 9px #ffd35a,0 0 48px 24px #ff9d2e,0 14px 16px #000a,inset 0 4px 8px #fff5,inset 0 -8px 10px #0008}}
+#stove:after{content:"👆";font-size:2rem;line-height:1;filter:drop-shadow(0 3px 3px #000a);animation:tap .7s ease-in-out infinite alternate}
+@keyframes tap{to{transform:translateY(-8px)}}
+#stove:has(#go:disabled):after{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#go,#stove:after{animation:none}}
+</style>
+<style>
+/* หม้อกับเตาจุดเอง */
+#pot{width:min(260px,92%);height:auto;min-height:130px;padding:34px 14px 18px;font-size:1rem;line-height:1.6;box-sizing:border-box}
+#pot.drop{animation:drop .45s}
+@keyframes drop{30%{transform:scale(1.1,.9)}60%{transform:scale(.95,1.06)}}
+#pot.drop:before{content:"💦";position:absolute;top:-38px;left:0;right:0;font-size:1.6rem;animation:rise .6s forwards}
+#pot.lit{animation:shake .18s infinite alternate}
+#pot.lit:before{content:"♨️ ♨️ ♨️";position:absolute;top:-44px;left:0;right:0;font-size:1.6rem;animation:rise 1.4s infinite}
+#pot.lit:after{content:"🫧 🫧 🫧";position:absolute;top:2px;left:0;right:0;animation:rise .8s infinite}
+@keyframes rise{from{transform:translateY(8px);opacity:1}to{transform:translateY(-18px);opacity:0}}
+@keyframes shake{to{transform:translateX(2px)}}
+.flame{height:auto;width:auto;background:none;animation:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px auto 10px}
+.flame i{width:18px;height:34px;border-radius:50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff 0 12%,#58b6ff 40%,#2d5fd0 75%);transform-origin:top;transform:scaleY(0)}
+#ready.lit .flame i{animation:flick .22s infinite alternate}
+#ready.lit .flame i:nth-child(odd){animation-delay:.11s}
+#ignite{flex:none;margin:10px calc(50% - 40px) 0;width:80px;height:80px;border-radius:50%;padding:0;position:relative;border:6px solid #777;background:#2f2d2b;transition:transform .5s}
+#ignite:after{content:"";position:absolute;left:31px;top:4px;width:6px;height:26px;border-radius:3px;background:#fff}
+#ignite:disabled{opacity:.45;cursor:default}
+#ignite:not(:disabled){border-color:#fff4d6;animation:glow 1s infinite alternate}
+#ready.lit #ignite{opacity:1;transform:rotate(120deg)}
+@media (prefers-reduced-motion:reduce){#pot,#pot:before,#pot:after,#ready .flame i,#ignite{animation:none!important}#ready.lit .flame i{transform:none}}
+</style>
+<style>
+#sources{max-width:760px;box-sizing:border-box;margin:16px auto;padding:12px;background:var(--paper);color:var(--text);border-radius:10px}
+#sources summary{cursor:pointer;text-align:center}
+#sources ul{columns:2 140px;padding-left:20px;line-height:2}
+#sources a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><h1>Cookit</h1><p>ยินดีต้อนรับสู่ครัวของเรา</p><p>ไม่รู้จะทำอะไรกิน ให้ครัวเราเลือกให้</p></header>
+<main>
+<svg id="scene" viewBox="0 0 360 210" role="img" aria-label="เคาน์เตอร์ครัวกับเขียง มีด หม้อ กระทะ และผักสด">
+<path fill="#f3ead6" d="M0 0h360v95H0z"/><path stroke="#ddcfb0" d="M0 32h360M0 64h360M60 0v95M120 0v95M180 0v95M240 0v95M300 0v95"/>
+<path fill="#7d5030" d="M14 42h120v7H14z"/><g fill="#cfe0c3" stroke="#6b4429" stroke-width="2"><rect x="24" y="16" width="20" height="26" rx="4"/><rect x="52" y="22" width="18" height="20" rx="4" fill="#e8c27a"/><path d="M84 42V24l5-6V8h8v10l5 6v18z" fill="#b9793f"/></g>
+<path fill="#c48c55" d="M0 92h360v106H0z"/><path fill="#8a5a35" d="M0 196h360v14H0z"/>
+<g fill="#66737a"><path d="M250 62h70v32q0 14-14 14h-42q-14 0-14-14z"/><path d="M244 58h82v8h-82z"/><circle cx="285" cy="54" r="5"/></g>
+<circle cx="318" cy="140" r="30" fill="#45423f"/><circle cx="318" cy="140" r="22" fill="#2f2d2b"/><path stroke="#5c3a21" stroke-width="10" stroke-linecap="round" d="M300 164l-34 24"/>
+<rect x="62" y="108" width="170" height="78" rx="12" fill="#e6c08c" stroke="#9b6b43" stroke-width="3"/><circle cx="76" cy="147" r="5" fill="#9b6b43"/>
+<g transform="rotate(-24 242 150)"><path fill="#dfe4e6" stroke="#8b9598" d="M236 100q18 18 12 56h-12z"/><rect x="235" y="155" width="14" height="36" rx="5" fill="#4a2f1c"/></g>
+<path fill="#e8812c" d="M92 130q10-12 18-3l48 33q-40 0-62-17z"/><path stroke="#5d7a3a" stroke-width="5" d="M94 130l-14-14M94 130l-18-3"/>
+<g fill="#f6b25a" stroke="#d8701f" stroke-width="2"><circle cx="172" cy="166" r="9"/><circle cx="190" cy="160" r="9"/><circle cx="208" cy="168" r="9"/></g>
+<g fill="#c9402f"><circle cx="190" cy="128" r="17"/><circle cx="32" cy="172" r="15"/></g><path stroke="#4f7a2f" stroke-width="4" d="M183 112l7 5 8-6"/>
+<g fill="#6f9440"><ellipse cx="30" cy="118" rx="22" ry="10" transform="rotate(-30 30 118)"/><ellipse cx="46" cy="126" rx="20" ry="9" transform="rotate(20 46 126)"/><ellipse cx="130" cy="120" rx="12" ry="5"/></g>
+<path fill="#f4ead8" stroke="#a9825c" d="M54 180q-14 6-18-3 0-12 9-16 9 4 9 19z"/>
+<path fill="#f7f1e3" d="M262 178l52-8 8 26-52 4z"/><path stroke="#a84f32" stroke-width="3" d="M268 184l49-7M271 192l48-6"/>
+<g stroke="#8a5a35" stroke-width="6" stroke-linecap="round"><path d="M262 58l-20-36"/></g><ellipse cx="240" cy="19" rx="8" ry="12" fill="#a8713f" transform="rotate(-30 240 19)"/>
+</svg>
+<div id="tags" aria-label="ป้ายหมวดอาหาร"></div>
+<div id="menu" aria-label="เมนูบนเคาน์เตอร์"></div>
+<div class="bar">
+<button type="button" id="night">🌙 กลางคืน</button>
+<label><input type="checkbox" id="sound" checked> เสียงครัว</label>
+<select id="cat" aria-label="หมวด"><option value="">ทุกหมวด</option><option>ผัด</option><option>ต้ม</option><option>ย่าง</option></select>
+<select id="kind" aria-label="วัตถุดิบ"><option value="">มีอะไรก็ได้</option><option value="egg">ไข่</option><option value="pork">หมู</option><option value="chicken">ไก่</option><option value="sea">อาหารทะเล</option><option value="beef">เนื้อวัว</option><option value="veg">ผัก เต้าหู้</option></select>
+<select id="meal" aria-label="มื้อ"><option value="">มื้อไหนก็ได้</option><option value="b">เช้า</option><option value="l">กลางวัน</option><option value="d">เย็น</option></select>
+<label><input type="checkbox" id="noPork"> ไม่เอาหมู</label>
+<label><input type="checkbox" id="noSea"> ไม่เอาของทะเล</label>
+<select id="pick" aria-label="เลือกเมนู"><option value="">หรือเลือกเมนูเอง (30 เมนู)</option></select>
+<label><input type="checkbox" id="onlyFav"> สุ่มเฉพาะเมนูโปรด</label>
+<div id="stove"><button type="button" id="go" aria-label="บิดเตาแก๊สเพื่อสุ่มเมนู" title="บิดเตาแก๊ส"></button></div>
+</div>
+<p id="msg" role="status"></p>
+<div id="slot" aria-hidden="true" hidden></div>
+<article id="card" hidden>
+<figure><img id="photo" alt=""><div id="nophoto">ยังไม่มีรูปเมนูนี้</div><figcaption id="credit"></figcaption></figure>
+<h2 id="name"></h2>
+<p id="meta"></p>
+<button type="button" id="fav"></button>
+<nav id="jump" aria-label="ไปยังส่วน"></nav>
+<div id="ready"><span id="pot">🍲 ลาก ✋ มาใส่หม้อ</span><span id="count" role="status"></span><progress id="bar" value="0" max="1"></progress></div>
+<div id="body"></div>
+<button type="button" id="shop">🛒 รายการซื้อของที่ยังไม่ติ๊ก</button>
+<div id="shopbox" hidden><textarea id="shoptext" readonly></textarea><button type="button" id="copy">คัดลอก</button></div>
+<h3>ให้ดาวและจดโน้ต</h3><div id="stars"></div><textarea id="note" placeholder="เช่น คราวหน้าลดน้ำปลา"></textarea>
+<button type="button" id="cooked">✅ ทำเมนูนี้สำเร็จแล้ว</button>
+</article>
+<details><summary>🧊 ตู้เย็น: มีอะไรอยู่บ้าง</summary><div id="fridge"></div><div id="suggest"></div></details>
+<details><summary>🏅 ตราสะสมของฉัน</summary><div id="badges"></div></details>
+<details><summary>ข้อมูลทั่วไปของเล่มสูตร</summary><div id="intro"></div></details>
+<details><summary>คำแนะนำมือใหม่และแหล่งข้อมูล</summary><div id="tail"></div></details>
+</main>
+<details id="sources"><summary>ที่มารูปภาพ (96 รายการ)</summary><ul><li><a href="https://www.maggi.co.th/recipes/stir-fried-minced-pork-basil" target="_blank" rel="noopener">เมนูที่ 1</a></li><li><a href="https://www.cookingwithnart.com/easy-thai-garlic-fried-rice/" target="_blank" rel="noopener">เมนูที่ 2</a></li><li><a href="https://hot-thai-kitchen.com/pad-see-ew-new/comment-page-2/" target="_blank" rel="noopener">เมนูที่ 3</a></li><li><a href="https://www.marionskitchen.com/authentic-pad-thai-with-prawns/" target="_blank" rel="noopener">เมนูที่ 4</a></li><li><a href="https://www.marionskitchen.com/thai-stir-fried-morning-glory-pak-boong-fai-dang/" target="_blank" rel="noopener">เมนูที่ 5</a></li><li><a href="https://hot-thai-kitchen.com/cabbage-fish-sauce/" target="_blank" rel="noopener">เมนูที่ 6</a></li><li><a href="https://www.marionskitchen.com/thai-cashew-chicken/" target="_blank" rel="noopener">เมนูที่ 7</a></li><li><a href="https://hungryinthailand.com/garlic-pepper-pork/" target="_blank" rel="noopener">เมนูที่ 8</a></li><li><a href="https://www.dinneratthezoo.com/vegetable-stir-fry/" target="_blank" rel="noopener">เมนูที่ 9</a></li><li><a href="https://hungryinthailand.com/minced-pork-omelette/" target="_blank" rel="noopener">เมนูที่ 10</a></li><li><a href="https://www.dreamstime.com/clear-soup-egg-tofu-minced-pork-thai-food-image180789868" target="_blank" rel="noopener">เมนูที่ 11</a></li><li><a href="https://www.carolinescooking.com/tom-yum-soup/" target="_blank" rel="noopener">เมนูที่ 12</a></li><li><a href="https://chefleez.com/portfolio_page/galangal-chicken-soup/?srsltid=AY6E960WdzQ0Pfq_7dmVfJCSBQsExhGbN0qOyTE9S-f1k1mL7FG5eZ7w" target="_blank" rel="noopener">เมนูที่ 13</a></li><li><a href="https://www.facebook.com/groups/aicreativesthailand/posts/1224612558553560/" target="_blank" rel="noopener">เมนูที่ 14</a></li><li><a href="https://www.youtube.com/watch?v=FcUrXlHIPuY" target="_blank" rel="noopener">เมนูที่ 15</a></li><li><a href="https://hot-thai-kitchen.com/green-curry-new-2/" target="_blank" rel="noopener">เมนูที่ 16</a></li><li><a href="https://www.marionskitchen.com/mums-thai-red-curry-pork-stir-fry/" target="_blank" rel="noopener">เมนูที่ 17</a></li><li><a href="https://www.cookingwithnart.com/thai-red-curry-with-pumpkin/" target="_blank" rel="noopener">เมนูที่ 18</a></li><li><a href="https://thai-foodie.com/thaifood/easy-thai-egg-drop-soup/" target="_blank" rel="noopener">เมนูที่ 19</a></li><li><a href="https://www.instagram.com/p/DL1BQp3Nf4i/" target="_blank" rel="noopener">เมนูที่ 20</a></li><li><a href="https://schoolofwok.co.uk/tips-and-recipes/thai-style-grilled-pork-kor-moo-yang" target="_blank" rel="noopener">เมนูที่ 21</a></li><li><a href="https://www.eatingthaifood.com/authentic-thai-grilled-chicken-recipe-gai-yang/" target="_blank" rel="noopener">เมนูที่ 22</a></li><li><a href="https://rosasthai.com/recipes/grilled-pork-skewers-thai-marinade" target="_blank" rel="noopener">เมนูที่ 23</a></li><li><a href="https://lionbrand.com.au/recipes/thai-pork-satay-recipe-moo-satay/" target="_blank" rel="noopener">เมนูที่ 24</a></li><li><a href="https://www.eatingthaifood.com/thai-grilled-fish-recipe-pla-pao/" target="_blank" rel="noopener">เมนูที่ 25</a></li><li><a href="https://www.simplysuwanee.com/thai-grilled-squid/" target="_blank" rel="noopener">เมนูที่ 26</a></li><li><a href="https://www.cuisineathome.com/recipes/lunch-dinner/quick-grilled-pork-ribs/" target="_blank" rel="noopener">เมนูที่ 27</a></li><li><a href="https://www.chilesandsmoke.com/grilled-chicken-wings/" target="_blank" rel="noopener">เมนูที่ 28</a></li><li><a href="https://temeculablogs.com/pork-liver/" target="_blank" rel="noopener">เมนูที่ 29</a></li><li><a href="https://hot-thai-kitchen.com/thai-marinated-steak/" target="_blank" rel="noopener">เมนูที่ 30</a></li><li><a href="https://www.dreamstime.com/many-pieces-fresh-pork-meat-wooden-cutting-board-many-pieces-fresh-pork-meat-wooden-cutting-board-image310444688" target="_blank" rel="noopener">หมู</a></li><li><a href="https://www.istockphoto.com/photos/raw-chicken-pieces" target="_blank" rel="noopener">ไก่</a></li><li><a href="https://www.istockphoto.com/photos/raw-steak" target="_blank" rel="noopener">เนื้อ</a></li><li><a href="https://www.pexels.com/search/raw%20fish/" target="_blank" rel="noopener">ปลา</a></li><li><a href="https://norayseafood.es/en/producto/raw-shrimp-60-80-pieces-per-kg-in-1-kg-tray/?srsltid=AY6E963D1LJtcouymYdsMyaA2WAln5ZYD0l6eEFMz1u9QH7ipPkk89eg" target="_blank" rel="noopener">กุ้ง</a></li><li><a href="https://www.magnific.com/free-photos-vectors/fresh-squid" target="_blank" rel="noopener">ปลาหมึก</a></li><li><a href="https://www.honeybrookfarms.com/products/1dozen-farm-fresh-eggs/" target="_blank" rel="noopener">ไข่</a></li><li><a href="https://theblackfarmer.com/products/pork-liver?srsltid=AY6E962TUoWPtxdFUmR7JPzdTc4rJXWeSYGrWhG60gRBW-iU_8skfxT1" target="_blank" rel="noopener">ตับหมู</a></li><li><a href="https://vickypham.com/blog/blood-cake/" target="_blank" rel="noopener">เลือดหมู</a></li><li><a href="https://theblackfarmer.com/products/pork-ribs-rack?srsltid=AY6E961-MDuX5BanTY75o4SBRUBCQZi0AfiCuSIjlw4B3V3kRwXK-ibx" target="_blank" rel="noopener">ซี่โครงหมู</a></li><li><a href="https://www.unlockfood.ca/en/Articles/Cooking-Food-Preparation/Everything-You-Need-to-Know-About-Tofu!.aspx" target="_blank" rel="noopener">เต้าหู้</a></li><li><a href="https://www.foodgal.com/2025/09/get-to-know-egg-tofu/" target="_blank" rel="noopener">เต้าหู้ไข่</a></li><li><a href="https://extension.usu.edu/preserve-the-harvest/research/storing-white-rice" target="_blank" rel="noopener">ข้าว</a></li><li><a href="https://www.thespruceeats.com/how-to-cook-rice-noodles-4777830" target="_blank" rel="noopener">เส้น</a></li><li><a href="https://pngtree.com/so/wheat-flour-in-a-wooden-bowl" target="_blank" rel="noopener">แป้งสาลี</a></li><li><a href="https://en.wikipedia.org/wiki/Gai_lan" target="_blank" rel="noopener">คะน้า</a></li><li><a href="https://www.thespruceeats.com/raw-water-swamp-spinach-3030156" target="_blank" rel="noopener">ผักบุ้ง</a></li><li><a href="https://israelagri.com/david-kenisburch/" target="_blank" rel="noopener">กะหล่ำปลี</a></li><li><a href="https://weresmartworld.com/cauliflower-vegetable-year-2020" target="_blank" rel="noopener">กะหล่ำดอก</a></li><li><a href="https://www.ok.org/kosherconnect/seasonal-vegetables-broccoli/" target="_blank" rel="noopener">บรอกโคลี</a></li><li><a href="https://lacrosseallergy.com/recipes/sauteed-napa-cabbage/" target="_blank" rel="noopener">ผักกาดขาว</a></li><li><a href="https://specialtyproduce.com/produce/Ivy_Gourd_Leaves_22947.php" target="_blank" rel="noopener">ตำลึง</a></li><li><a href="https://shegrowsveg.com/product/french-bean-yard-long/?srsltid=AY6E960IZ1VXTsSaTQh5GskXdhvL736PvzLUWSsCjhIUFfgNsPT6jtCA" target="_blank" rel="noopener">ถั่วฝักยาว</a></li><li><a href="https://www.knorr.com/ph/tips-and-tricks/how-to-grow-and-use-bean-sprouts.html" target="_blank" rel="noopener">ถั่วงอก</a></li><li><a href="https://www.bigbasket.com/pd/10000018/fresho-baby-corn-peeled-500-g/" target="_blank" rel="noopener">ข้าวโพดอ่อน</a></li><li><a href="https://bcfresh.ca/carrots/" target="_blank" rel="noopener">แครอต</a></li><li><a href="https://www.amazon.in/Fresh-Pumpkin-1-Piece/dp/B07BG7J7DW" target="_blank" rel="noopener">ฟักทอง</a></li><li><a href="https://foodal.com/knowledge/how-to/store-fresh-tomatoes/" target="_blank" rel="noopener">มะเขือเทศ</a></li><li><a href="https://www.simummuangonline.com/product/egg-plant/TV17198046411OE" target="_blank" rel="noopener">มะเขือเปราะ</a></li><li><a href="https://www.linkedin.com/pulse/petite-thai-pea-eggplant-farmer-lee-jones" target="_blank" rel="noopener">มะเขือพวง</a></li><li><a href="https://www.chilipeppermadness.com/chili-pepper-types/sweet-mild-chili-peppers/sweet-bell-peppers/" target="_blank" rel="noopener">พริกหวาน</a></li><li><a href="https://paleorobbie.com/th/grocery_details/organic-yellow-onion?srsltid=AY6E963i7_gKrR2n6gTgXgIcAjtAcwoxr32B9l8dbTf01i7huD7bOGGT" target="_blank" rel="noopener">หอมหัวใหญ่</a></li><li><a href="https://thewell.northwell.edu/health-living-fitness/raw-mushroom-safety" target="_blank" rel="noopener">เห็ด</a></li><li><a href="https://www.marysheirloomseeds.com/products/thai-holy-basil?srsltid=AY6E961KHPkJc5WWiv0tXR4IpxA21KVxD650Hl1-B1c8J4tZF03peNTt" target="_blank" rel="noopener">กะเพรา</a></li><li><a href="https://www.seriouseats.com/you-should-use-thai-basil-southeast-asian" target="_blank" rel="noopener">โหระพา</a></li><li><a href="https://dutchmeadowsfarm.com/store/product/fresh-garlic" target="_blank" rel="noopener">กระเทียม</a></li><li><a href="https://www.ebay.co.uk/itm/126714520395" target="_blank" rel="noopener">หอมแดง</a></li><li><a href="https://www.amazon.com/KEJORA-Fresh-Thai-Chili-Peppers/dp/B083PWW4SN" target="_blank" rel="noopener">พริก</a></li><li><a href="https://th.iherb.com/pr/frontier-co-op-whole-black-peppercorns-16-oz-453-g/30689" target="_blank" rel="noopener">พริกไทย</a></li><li><a href="https://www.easytogrowbulbs.com/products/spring-onion-seed?srsltid=AY6E9626NAs1GgeP6taqx2symN2afZIoDQzBEF_5klg06gNw9mgWYvCb" target="_blank" rel="noopener">ต้นหอม</a></li><li><a href="https://specialtyproduce.com/produce/Garlic_Chives_3127.php" target="_blank" rel="noopener">กุยช่าย</a></li><li><a href="https://happygrocers.co/products/coriander?srsltid=AY6E960I5nDecJxDfu2--7t1nMu-nru7j74GKIfJrJVrHVaf7t3mYlNq" target="_blank" rel="noopener">ผักชี</a></li><li><a href="https://adragonchef.com/coriander-roots/" target="_blank" rel="noopener">รากผักชี</a></li><li><a href="https://www.etsy.com/ca/listing/887783775/culantro-seeds-sawtooth-coriander" target="_blank" rel="noopener">ผักชีฝรั่ง</a></li><li><a href="https://www.amazon.com/Lemongrass-Fresh-12-Stalks-TastePadThai/dp/B000N0286G" target="_blank" rel="noopener">ตะไคร้</a></li><li><a href="https://www.healthline.com/nutrition/galangal-root" target="_blank" rel="noopener">ข่า</a></li><li><a href="https://happygrocers.co/products/kaffir-lime-leaves?srsltid=AY6E962jK3m_VxHP7dqPCqF07S7N10zLLtpUeNeqlRjxNRllUpds8aU1" target="_blank" rel="noopener">ใบมะกรูด</a></li><li><a href="https://www.donganmarket.com/tips/what-is-pandan-and-how-to-use-it?srsltid=AY6E962fnhCmS2hu7t6m3GnMMZKlI0u2xt0_APXffc1CvmA1d8Zv4Bkg" target="_blank" rel="noopener">ใบเตย</a></li><li><a href="https://depositphotos.com/photo/fresh-limes-65490531.html" target="_blank" rel="noopener">มะนาว</a></li><li><a href="https://www.bigc.co.th/en/product/tiparos-fish-sauce-1500ml-bottle-pack-6.86244?srsltid=AY6E960fzQRnPRoba5jk90NoEIXq_hBpdQReA025Vs0AkTwLENkJ_8HB" target="_blank" rel="noopener">น้ำปลา</a></li><li><a href="https://www.lazada.co.th/marketing/gateway/sem?trigger_item=16134436998&amp;campaign_id=0&amp;venture=th&amp;sku_id=127094894905&amp;wh_skucount=1&amp;entrance=mktlp&amp;fl_tag=1&amp;exlaz=d_1:mm_150091118_51252993_2010352503::12:22894480526!183895392636!!!pla-2474319155017!m!2474319155017!127094894905!5732009899&amp;gad_source=1&amp;gad_campaignid=22894480526&amp;gbraid=0AAAAADxEOcaWj2dmkrmp9MXb05_5Z0k9g&amp;gclid=Cj0KCQiAorPZBhDGARIsALE1dIYSDusPGIiafXkQjNiaC1OLRuS3NWb4HhWOOOnxOU2trKBixJe-xP4aAtAzEALw_wcB&amp;nis=8" target="_blank" rel="noopener">ซอสหอย</a></li><li><a href="https://www.weee.com/en/product/DEK-SOM-BOON-Thin-Soy-Sauce-A-600ml-Large-Bottle/3144565?lang=en" target="_blank" rel="noopener">ซีอิ๊ว</a></li><li><a href="https://www.dreamstime.com/bowl-white-sugar-clear-glass-filled-to-brim-granulated-sits-light-brown-wooden-surface-some-crystals-image417869497" target="_blank" rel="noopener">น้ำตาล</a></li><li><a href="https://www.ukposters.co.uk/sea-salt-in-wooden-bowl-and-scoop-f60620910?srsltid=AY6E963010XmWuQbb-QraqO0ARaA_q-Tm9AyJL3DKACribQG1v810jHA" target="_blank" rel="noopener">เกลือ</a></li><li><a href="https://nestasia.in/products/fluted-cooking-oil-dispenser-bottle-with-wooden-lid-1000ml?srsltid=AY6E961BunrFCUGqyIGCZYiO5Dpk7oTVetXEJ0FH0IEqaOHEOGKYaClq" target="_blank" rel="noopener">น้ำมันพืช</a></li><li><a href="https://www.vecteezy.com/photo/72434789-clear-fresh-water-pouring-from-bottle-into-glass-isolated-on-light-background-symbolizing-hydration-purity-health-wellness-and-clean-drinking-concept" target="_blank" rel="noopener">น้ำเปล่า</a></li><li><a href="https://shinyveggies.com/en/homemade-coconut-milk/" target="_blank" rel="noopener">กะทิ</a></li><li><a href="https://www.facebook.com/BigTreeBev/photos/healthy-goodness-in-a-bottle-bigtreebeverages-fruiticana-tamarind/897850540918748/" target="_blank" rel="noopener">น้ำมะขาม</a></li><li><a href="https://www.maangchi.com/recipe/doenjang" target="_blank" rel="noopener">เต้าเจี้ยว</a></li><li><a href="https://www.recipetineats.com/thai-red-curry-paste/" target="_blank" rel="noopener">พริกแกง</a></li><li><a href="https://stock.adobe.com/search?k=curry+powder+in+bowl" target="_blank" rel="noopener">ผงกะหรี่</a></li><li><a href="https://www.shutterstock.com/th/image-photo/glass-bowl-peanut-butter-peanuts-isolated-330926207" target="_blank" rel="noopener">ผงขมิ้น</a></li><li><a href="https://maisonandfitch.com/products/swarm-glass-honey-jar-and-dipper?srsltid=AY6E961HPOFPRFzYcZunTJLNYunPqXhcBBRx3dD1SwpLlHKJaOoV9Kca" target="_blank" rel="noopener">เนยถั่ว</a></li><li><a href="https://m.shein.com/th/risk/challenge?captcha_type=909&amp;redirection=https%3A%2F%2Fm.shein.com%2Fth%2FGlass-Honey-Bottle-Honey-Packaging-Bottle-Transparent-Stirring-Rod-Creative-Syrup-And-Jam-Jar-p-35939615.html%3Fref%3Dth%26rep%3Ddir%26ret%3Dmth&amp;risk-id=E4982466138838973569" target="_blank" rel="noopener">น้ำผึ้ง</a></li><li><a href="https://thenutgarden.com/products/peanuts-raw-16-oz?srsltid=AY6E960LQurhlBfMmXlXaisGmnTHNHckbGQOpDLAu1ksNk0bd7ijG998" target="_blank" rel="noopener">ถั่วลิสง</a></li><li><a href="https://www.nuturally.com/en/nuts/9-raw-cashews.html" target="_blank" rel="noopener">เม็ดมะม่วง</a></li></ul></details>
+
+<div id="chef" role="status"></div>
+<div id="boil" aria-hidden="true" hidden>🍲</div>
+<script>
+// ชื่อ | ชนิด | ชื่อบทความวิกิพีเดีย | เวลา | คน | วัตถุดิบ | วิธีทำ | เคล็ดลับ
+const M=[["1. ผัดกะเพราหมูสับ","pork","ผัดกะเพรา",["- เตรียม: 10 นาที","- ทำ: 10 นาที","- ความยาก: ง่าย","วัตถุดิบ","- หมูสับ 200 กรัม","- ใบกะเพรา 1 กำมือ (ประมาณ 20 กรัม)","- กระเทียม 5 กลีบ","- พริก 3–5 เม็ด","- น้ำมันพืช 1 ช้อนโต๊ะ","- น้ำปลา 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนชา","- น้ำตาล ½ ช้อนชา","- น้ำเปล่า 2 ช้อนโต๊ะ","วิธีเตรียม","1. เด็ดใบกะเพรา ล้างน้ำให้สะอาดและพักให้สะเด็ดน้ำ","2. ปอกกระเทียมและสับให้ละเอียด","3. สับพริกเป็นชิ้นเล็ก ๆ","4. ผสมน้ำปลา ซอสหอยนางรม ซีอิ๊วขาว และน้ำตาลไว้ในถ้วย","วิธีทำ","1. ตั้งกระทะใช้ไฟกลาง ใส่น้ำมัน รอประมาณ 30 วินาที","2. ใส่กระเทียมและพริก ผัดประมาณ 20–30 วินาที อย่าให้กระเทียมไหม้","3. ใส่หมูสับ ใช้ตะหลิวยีหมูให้แยกออกจากกัน","4. ผัดประมาณ 3–5 นาที จนหมูไม่มีส่วนสีชมพูและสุกทั่วถึง","5. เทเครื่องปรุงที่ผสมไว้ลงไป เติมน้ำเปล่า ผัดให้เข้ากันประมาณ 1 นาที","6. ใส่ใบกะเพรา ผัดอีก 20–30 วินาที แล้วปิดไฟ","สังเกตว่าสุก: หมูเปลี่ยนสีทั่วถึง ไม่มีเนื้อดิบ ใบกะเพราสลดและมีกลิ่นหอม","ข้อควรระวัง: อย่าใส่ใบกะเพราเร็วเกินไป เพราะจะทำให้ใบเหี่ยวและสีคล้ำมาก"],"ผัด","ld"],["2. ข้าวผัดไข่","egg","ข้าวผัด",["- เตรียม: 5 นาที","- ทำ: 8–10 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ข้าวสวย 2 ถ้วย (ข้าวเย็นจะผัดง่ายกว่า)","- ไข่ไก่ 2 ฟอง","- กระเทียมสับ 2 กลีบ","- ต้นหอมซอย 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำปลา ½ ช้อนชา","- น้ำตาล ¼ ช้อนชา","- น้ำมันพืช 1½ ช้อนโต๊ะ","วิธีเตรียม","1. ตอกไข่ใส่ถ้วยแล้วตีให้ไข่แดงกับไข่ขาวเข้ากัน","2. ซอยต้นหอม","3. เตรียมข้าวสวย หากข้าวจับเป็นก้อนให้ใช้ช้อนแยกออกก่อน","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่กระเทียม ผัดประมาณ 20 วินาที","3. เทไข่ลงไป รอให้ไข่เริ่มจับตัวเล็กน้อย","4. ใช้ตะหลัวยีไข่ให้เป็นชิ้นเล็ก ๆ","5. ใส่ข้าวสวยลงไป ผัดให้ไข่กระจายทั่วข้าว","6. ปรุงด้วยซีอิ๊วขาว น้ำปลา และน้ำตาล","7. ผัดต่อประมาณ 2–3 นาทีจนข้าวร้อนทั่วถึง","8. ใส่ต้นหอม ผัดอีกเล็กน้อยแล้วปิดไฟ","สังเกตว่าสุก: ไข่จับตัวเป็นชิ้น ไม่มีไข่ดิบเหลว และข้าวร้อนทั่วกระทะ","ข้อควรระวัง: อย่าใช้ไฟแรงเกินไป เพราะข้าวอาจไหม้ก่อนที่จะร้อนทั่วถึง"],"ผัด","bld"],["3. ผัดซีอิ๊วหมู","pork egg","ผัดซีอิ๊ว",["- เตรียม: 10 นาที","- ทำ: 10 นาที","- ความยาก: ง่าย","วัตถุดิบ","- เส้นใหญ่ 250 กรัม","- หมูหั่นชิ้น 150 กรัม","- ไข่ไก่ 1 ฟอง","- คะน้า 100 กรัม","- กระเทียมสับ 2 กลีบ","- ซีอิ๊วดำหวาน 1 ช้อนชา","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- น้ำมันพืช 1½ ช้อนโต๊ะ","วิธีเตรียม","1. ล้างคะน้า หั่นเป็นท่อนประมาณ 2–3 นิ้ว","2. หั่นหมูเป็นชิ้นบาง ๆ","3. คลี่เส้นใหญ่ออกจากกัน หากเส้นติดกันมากให้แยกเบา ๆ","4. ผสมซีอิ๊วขาว ซอสหอยนางรม และน้ำตาลไว้","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่กระเทียม ผัดจนเริ่มหอม","3. ใส่หมู ผัดประมาณ 3–4 นาทีจนหมูสุก","4. ตอกไข่ลงไป ยีให้ไข่เริ่มสุก","5. ใส่คะน้า ผัดประมาณ 1 นาที","6. ใส่เส้นใหญ่และซีอิ๊วดำ","7. เทเครื่องปรุงที่เตรียมไว้ลงไป","8. ผัดเบา ๆ ประมาณ 2–3 นาทีจนเส้นร้อนและเครื่องปรุงเคลือบทั่วกัน","สังเกตว่าสุก: หมูสุกทั่ว ไข่จับตัว และคะน้านิ่มขึ้นแต่ยังมีความกรอบ","ข้อควรระวัง: อย่าผัดเส้นแรงเกินไป เพราะเส้นใหญ่อาจขาดหรือเละ"],"ผัด","ld"],["4. ผัดไทยกุ้งสด","sea egg","ผัดไทย",["- เตรียม: 15 นาที","- ทำ: 10–12 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- เส้นจันท์แห้ง 120 กรัม","- กุ้งสดปอกเปลือก 150 กรัม","- ไข่ไก่ 1 ฟอง","- เต้าหู้แข็งหั่นเต๋า 50 กรัม","- ถั่วงอก 1 ถ้วย","- กุยช่ายหั่นท่อน ½ ถ้วย","- หอมแดงสับ 2 หัว","- น้ำมันพืช 2 ช้อนโต๊ะ","- ถั่วลิสงบด 2 ช้อนโต๊ะ","เครื่องปรุงผัดไทย","- น้ำมะขามเปียก 2 ช้อนโต๊ะ","- น้ำปลา 1 ช้อนโต๊ะ","- น้ำตาลปี๊บ 1½ ช้อนโต๊ะ","- น้ำเปล่า 3 ช้อนโต๊ะ","วิธีเตรียม","1. แช่เส้นจันท์ในน้ำตามคำแนะนำบนบรรจุภัณฑ์ จนเส้นนิ่มแต่ไม่เละ แล้วสะเด็ดน้ำ","2. ล้างกุ้งและเอาเส้นดำหลังตัวกุ้งออก","3. หั่นเต้าหู้เป็นลูกเต๋าเล็ก","4. ผสมน้ำมะขาม น้ำปลา น้ำตาลปี๊บ และน้ำเปล่า คนให้น้ำตาลละลาย","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่หอมแดงและเต้าหู้ ผัดจนหอมและเต้าหู้เริ่มเหลือง","3. ใส่กุ้ง ผัดจนกุ้งเปลี่ยนเป็นสีชมพูและสุก","4. ตอกไข่ลงไป ยีให้ไข่เริ่มจับตัว","5. ใส่เส้นจันท์และน้ำปรุงผัดไทย","6. ผัดประมาณ 2–3 นาที หากเส้นยังแข็งให้เติมน้ำทีละ 1 ช้อนโต๊ะ","7. ใส่ถั่วงอกและกุยช่าย ผัดอีกประมาณ 30 วินาที","8. ปิดไฟ โรยถั่วลิสงบด","สังเกตว่าสุก: เส้นนุ่ม ไม่แข็งตรงกลาง กุ้งสุกทั่ว และไข่จับตัวดี","ข้อควรระวัง: อย่าแช่เส้นนานจนเละ เพราะเมื่อนำไปผัดจะขาดง่าย"],"ผัด","ld"],["5. ผัดผักบุ้งไฟแดง","veg","ผัดผักบุ้งไฟแดง",["- เตรียม: 5 นาที","- ทำ: 5 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ผักบุ้งจีน 250 กรัม","- กระเทียม 4 กลีบ","- พริก 3 เม็ด","- เต้าเจี้ยว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- น้ำเปล่า 2 ช้อนโต๊ะ","- น้ำมันพืช 1½ ช้อนโต๊ะ","วิธีเตรียม","1. ล้างผักบุ้งให้สะอาด","2. ตัดโคนแข็งทิ้ง แล้วหั่นเป็นท่อนยาวประมาณ 3 นิ้ว","3. สับกระเทียมและพริก","4. ผสมเต้าเจี้ยว ซอสหอยนางรม น้ำตาล และน้ำเปล่า","วิธีทำ","1. ตั้งกระทะไฟกลางค่อนแรง ใส่น้ำมัน","2. ใส่กระเทียมและพริก ผัดประมาณ 15 วินาที","3. ใส่ผักบุ้งลงไป","4. เทเครื่องปรุงที่ผสมไว้ลงไปทันที","5. ผัดอย่างรวดเร็วประมาณ 1–2 นาที","6. เมื่อผักบุ้งเริ่มนิ่มลงแต่ยังมีสีเขียวสด ให้ปิดไฟ","สังเกตว่าสุก: ก้านผักบุ้งนิ่มลงเล็กน้อย แต่ยังกรอบ ไม่เหี่ยวจนเกินไป","ข้อควรระวัง: ผักบุ้งสุกเร็ว อย่าผัดนานจนเกินไป"],"ผัด","ld"],["6. ผัดกะหล่ำปลีน้ำปลา","veg","กะหล่ำปลี",["- เตรียม: 5 นาที","- ทำ: 7 นาที","- ความยาก: ง่าย","วัตถุดิบ","- กะหล่ำปลี 300 กรัม","- กระเทียม 4 กลีบ","- น้ำปลา 1–1½ ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- น้ำเปล่า 2 ช้อนโต๊ะ","- น้ำมันพืช 1½ ช้อนโต๊ะ","วิธีเตรียม","1. ล้างกะหล่ำปลีให้สะอาด","2. หั่นเป็นชิ้นขนาดพอดีคำ","3. สับกระเทียมให้หยาบ ๆ","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่กระเทียม ผัดจนมีกลิ่นหอม","3. ใส่กะหล่ำปลีลงไป","4. ผัดประมาณ 2 นาที","5. ใส่น้ำปลา น้ำตาล และน้ำเปล่า","6. ผัดต่ออีก 2–3 นาทีจนกะหล่ำปลีเริ่มนิ่ม","7. ชิมรส หากยังจืดให้เติมน้ำปลาเล็กน้อย","สังเกตว่าสุก: กะหล่ำปลีนิ่มลงแต่ยังมีความกรอบเล็กน้อย","ข้อควรระวัง: อย่าเทน้ำปลาลงบนกระทะที่ร้อนจัดจนเกิดควันมาก ให้ลดไฟก่อนเติมได้"],"ผัด","ld"],["7. ไก่ผัดเม็ดมะม่วงหิมพานต์","chicken","ไก่ผัดเม็ดมะม่วงหิมพานต์",["- เตรียม: 15 นาที","- ทำ: 12–15 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- เนื้อไก่หั่นเต๋า 200 กรัม","- เม็ดมะม่วงหิมพานต์ 50 กรัม","- หอมหัวใหญ่ ½ หัว","- พริกหวาน ½ ลูก","- ต้นหอม 2 ต้น","- กระเทียมสับ 2 กลีบ","- น้ำมันพืช 2 ช้อนโต๊ะ","เครื่องปรุง","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำตาล 1 ช้อนชา","- น้ำเปล่า 2 ช้อนโต๊ะ","วิธีเตรียม","1. หั่นไก่เป็นชิ้นขนาดใกล้เคียงกัน","2. หั่นหอมหัวใหญ่และพริกหวานเป็นชิ้น","3. หั่นต้นหอมเป็นท่อน","4. ผสมเครื่องปรุงทั้งหมดไว้ในถ้วย","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่กระเทียม ผัดจนหอม","3. ใส่ไก่ลงไป ผัดประมาณ 5–7 นาทีจนสุกทั่วถึง","4. ใส่หอมหัวใหญ่และพริกหวาน","5. เทเครื่องปรุงลงไป ผัดให้เข้ากันประมาณ 2 นาที","6. ใส่เม็ดมะม่วงหิมพานต์และต้นหอม","7. ผัดอีกประมาณ 30 วินาทีแล้วปิดไฟ","สังเกตว่าสุก: เนื้อไก่สุกทั่ว ไม่มีส่วนดิบตรงกลาง และผักเริ่มนิ่ม","ข้อควรระวัง: หากใช้เม็ดมะม่วงที่ยังไม่คั่ว สามารถคั่วแยกในกระทะไฟอ่อนก่อนจนเหลืองหอมได้"],"ผัด","ld"],["8. หมูผัดกระเทียม","pork","หมูกระเทียม",["- เตรียม: 5–10 นาที","- ทำ: 10 นาที","- ความยาก: ง่าย","วัตถุดิบ","- หมูหั่นชิ้นบาง 200 กรัม","- กระเทียมสับ 6 กลีบ","- พริกไทยป่น ½ ช้อนชา","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- น้ำเปล่า 2 ช้อนโต๊ะ","- น้ำมันพืช 1 ช้อนโต๊ะ","วิธีเตรียม","1. หั่นหมูให้บางและมีขนาดใกล้เคียงกัน","2. สับกระเทียมให้ละเอียด","3. ผสมซอสหอยนางรม ซีอิ๊วขาว น้ำตาล และพริกไทยไว้","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่กระเทียม ผัดจนเริ่มเหลืองอ่อน","3. ใส่หมูลงไป ผัดให้หมูแยกออกจากกัน","4. เมื่อหมูเริ่มเปลี่ยนสี ให้ใส่เครื่องปรุง","5. เติมน้ำเปล่า ผัดต่อประมาณ 3–5 นาทีจนหมูสุกทั่ว","6. ชิมรสและปิดไฟ","สังเกตว่าสุก: หมูไม่มีสีชมพูตรงกลางและเนื้อไม่ดิบ","ข้อควรระวัง: อย่าทอดกระเทียมจนเป็นสีน้ำตาลเข้ม เพราะอาจมีรสขม"],"ผัด","bld"],["9. ผัดผักรวมมิตร","veg pork","ผัดผัก",["- เตรียม: 10 นาที","- ทำ: 8–10 นาที","- ความยาก: ง่าย","วัตถุดิบ","- แครอต ½ หัว","- บรอกโคลี 100 กรัม","- ข้าวโพดอ่อน 50 กรัม","- กะหล่ำดอก 100 กรัม","- หมูหั่นชิ้น 100 กรัม","- กระเทียมสับ 3 กลีบ","- น้ำมันพืช 1 ช้อนโต๊ะ","เครื่องปรุง","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- น้ำเปล่า 4 ช้อนโต๊ะ","วิธีเตรียม","1. ล้างผักทุกชนิดให้สะอาด","2. หั่นแครอตเป็นแว่นบาง ๆ","3. หั่นบรอกโคลีและกะหล่ำดอกเป็นชิ้นเล็ก","4. หั่นข้าวโพดอ่อนเป็นท่อน","5. หั่นหมูเป็นชิ้นบาง ๆ","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. ใส่กระเทียม ผัดจนหอม","3. ใส่หมู ผัดจนสุกทั่ว","4. ใส่แครอตและกะหล่ำดอกก่อน เพราะสุกช้ากว่าผักชนิดอื่น","5. เติมน้ำเปล่า ปิดฝาประมาณ 2 นาที","6. เปิดฝา ใส่บรอกโคลีและข้าวโพดอ่อน","7. ใส่เครื่องปรุง ผัดต่อประมาณ 2–3 นาที","8. เมื่อผักสุกตามต้องการให้ปิดไฟ","สังเกตว่าสุก: ผักนิ่มลง ใช้ส้อมจิ้มแครอตได้ แต่ไม่เละ","ข้อควรระวัง: อย่าใส่ผักทุกชนิดพร้อมกัน เพราะผักบางชนิดใช้เวลาสุกต่างกัน"],"ผัด","ld"],["10. ไข่เจียวหมูสับ","egg pork","ไข่เจียว",["- เตรียม: 5 นาที","- ทำ: 5–7 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ไข่ไก่ 3 ฟอง","- หมูสับ 80 กรัม","- น้ำปลา 1 ช้อนชา","- ซีอิ๊วขาว ½ ช้อนชา","- พริกไทยเล็กน้อย","- น้ำมันพืชประมาณ ½ ถ้วย","วิธีเตรียม","1. ตอกไข่ใส่ชาม","2. ใส่หมูสับ น้ำปลา ซีอิ๊วขาว และพริกไทย","3. ตีให้ส่วนผสมเข้ากันและหมูไม่จับเป็นก้อนใหญ่","วิธีทำ","1. ตั้งกระทะไฟกลาง ใส่น้ำมัน","2. รอให้น้ำมันร้อน","3. เทไข่ลงไปอย่างระมัดระวัง","4. ลดเป็นไฟกลางค่อนอ่อน เพื่อให้หมูด้านในสุกทัน","5. ทอดประมาณ 2–3 นาทีจนด้านล่างเริ่มเหลือง","6. ใช้ตะหลิวพลิกไข่เจียว","7. ทอดอีกประมาณ 2–3 นาทีจนสุกทั่ว","8. ตักขึ้นพักให้สะเด็ดน้ำมัน","สังเกตว่าสุก: ไข่จับตัวแน่นทั้งสองด้าน และหมูสับตรงกลางสุกทั่ว","ข้อควรระวัง: อย่าใช้ไฟแรงมาก เพราะด้านนอกจะไหม้ก่อนหมูด้านในสุก"],"ผัด","bld"],["11. ต้มจืดเต้าหู้หมูสับ","pork","แกงจืด",["- เตรียม: 10 นาที","- ทำ: 15 นาที","- ความยาก: ง่าย","วัตถุดิบ","- หมูสับ 150 กรัม","- เต้าหู้ไข่ 1 หลอด","- ผักกาดขาว 150 กรัม","- แครอต ½ หัว","- กระเทียม 2 กลีบ","- รากผักชี 1 ราก (ถ้ามี)","- น้ำเปล่า 700 มิลลิลิตร","- ซีอิ๊วขาว 1½ ช้อนโต๊ะ","- พริกไทย ½ ช้อนชา","- ต้นหอมและผักชีเล็กน้อย","วิธีเตรียม","1. ล้างผักกาดขาวและหั่นเป็นชิ้น","2. หั่นแครอตเป็นแว่น","3. หั่นเต้าหู้ไข่เป็นท่อน","4. ปรุงหมูสับด้วยซีอิ๊วขาว ½ ช้อนโต๊ะและพริกไทยเล็กน้อย","วิธีทำ","1. ตั้งหม้อใส่น้ำ 700 มิลลิลิตร","2. ใส่กระเทียมและรากผักชี","3. เปิดไฟกลาง รอจนน้ำเดือด","4. ปั้นหมูสับเป็นก้อนเล็ก ๆ แล้วใส่ลงไป","5. ต้มประมาณ 5–7 นาทีจนหมูสุก","6. ใส่แครอต ต้มต่อประมาณ 2 นาที","7. ใส่ผักกาดขาวและเต้าหู้ไข่","8. ปรุงด้วยซีอิ๊วขาวที่เหลือ","9. ต้มต่อประมาณ 2–3 นาทีแล้วปิดไฟ","10. โรยต้นหอมและผักชี","สังเกตว่าสุก: หมูสับสุกทั่ว ผักนิ่ม และน้ำซุปเดือดร้อนทั่วหม้อ","ข้อควรระวัง: ใส่เต้าหู้ไข่เบา ๆ เพราะแตกง่าย"],"ต้ม","bld"],["12. ต้มยำกุ้งน้ำใส","sea","ต้มยำ",["- เตรียม: 10 นาที","- ทำ: 15 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- กุ้งสด 200 กรัม","- เห็ดฟาง 100 กรัม","- ตะไคร้ 2 ต้น","- ข่า 5 แว่น","- ใบมะกรูด 4 ใบ","- หอมแดง 3 หัว","- พริกขี้หนู 5 เม็ด","- น้ำเปล่า 700 มิลลิลิตร","- น้ำปลา 2 ช้อนโต๊ะ","- น้ำมะนาว 2 ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- ผักชีเล็กน้อย","วิธีเตรียม","1. ล้างกุ้ง ปอกเปลือกและเอาเส้นดำออก","2. ล้างเห็ดและหั่นครึ่ง","3. ทุบตะไคร้ให้แตกแล้วหั่นเป็นท่อน","4. ฉีกใบมะกรูดและทุบหอมแดง","5. บุบพริกพอแตก","วิธีทำ","1. ใส่น้ำลงหม้อ เปิดไฟกลาง","2. ใส่ตะไคร้ ข่า ใบมะกรูด และหอมแดง","3. ต้มประมาณ 5 นาทีให้น้ำมีกลิ่นสมุนไพร","4. ใส่เห็ด ต้มประมาณ 3 นาที","5. ใส่กุ้ง ต้มจนกุ้งเปลี่ยนเป็นสีชมพูและสุกทั่ว","6. ปิดไฟ","7. ปรุงด้วยน้ำปลา น้ำมะนาว น้ำตาล และพริก","8. ชิมรสแล้วโรยผักชี","สังเกตว่าสุก: กุ้งเปลี่ยนสี เนื้อทึบขึ้น และไม่เหลือส่วนดิบ","ข้อควรระวัง: ใส่น้ำมะนาวหลังปิดไฟ เพื่อให้กลิ่นหอมและรสไม่ขมง่าย"],"ต้ม","ld"],["13. ต้มข่าไก่","chicken","ต้มข่าไก่",["- เตรียม: 10 นาที","- ทำ: 20 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- เนื้อไก่หั่นชิ้น 200 กรัม","- กะทิ 400 มิลลิลิตร","- น้ำเปล่า 200 มิลลิลิตร","- เห็ดฟาง 100 กรัม","- ข่า 6 แว่น","- ตะไคร้ 1 ต้น","- ใบมะกรูด 3 ใบ","- น้ำปลา 1½ ช้อนโต๊ะ","- น้ำตาล 1 ช้อนชา","- น้ำมะนาว 1½ ช้อนโต๊ะ","- พริกขี้หนู 3–5 เม็ด","วิธีเตรียม","1. ล้างไก่และหั่นเป็นชิ้นขนาดพอดีคำ","2. ล้างเห็ดและหั่นครึ่ง","3. หั่นตะไคร้เป็นท่อน","4. เตรียมข่าและฉีกใบมะกรูด","วิธีทำ","1. ใส่กะทิและน้ำเปล่าลงหม้อ","2. เปิดไฟกลางค่อนอ่อน คนเบา ๆ","3. ใส่ข่า ตะไคร้ และใบมะกรูด","4. เมื่อเริ่มร้อน ใส่ไก่ลงไป","5. ต้มประมาณ 10–12 นาทีจนไก่สุกทั่ว","6. ใส่เห็ด ต้มต่อประมาณ 3–4 นาที","7. ปรุงด้วยน้ำปลาและน้ำตาล","8. ปิดไฟแล้วใส่น้ำมะนาวและพริก","9. ชิมรสตามต้องการ","สังเกตว่าสุก: ไก่สุกถึงด้านใน เห็ดนิ่ม และน้ำกะทิร้อนทั่วถึง","ข้อควรระวัง: อย่าใช้ไฟแรงจนกะทิเดือดพล่าน เพราะอาจแตกมันมากเกินไป"],"ต้ม","ld"],["14. ต้มเลือดหมู","pork","ต้มเลือดหมู",["- เตรียม: 15 นาที","- ทำ: 20 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- หมูสับ 100 กรัม","- เลือดหมูต้มสุก 150 กรัม","- ตำลึง 100 กรัม","- ตับหมู 80 กรัม","- น้ำเปล่า 800 มิลลิลิตร","- กระเทียม 2 กลีบ","- ซีอิ๊วขาว 1½ ช้อนโต๊ะ","- พริกไทย ½ ช้อนชา","- ต้นหอมและผักชีเล็กน้อย","วิธีเตรียม","1. ล้างตำลึงและเด็ดใบ","2. หั่นเลือดหมูเป็นชิ้นพอดีคำ","3. ล้างตับหมูให้สะอาดและหั่นเป็นชิ้นบาง","4. ปรุงหมูสับด้วยซีอิ๊วขาวเล็กน้อย","วิธีทำ","1. ตั้งหม้อใส่น้ำและกระเทียม","2. เปิดไฟกลางจนเดือด","3. ใส่หมูสับเป็นก้อนเล็ก ๆ","4. ต้มประมาณ 5 นาทีจนหมูสุก","5. ใส่ตับหมู ต้มจนสุกทั่ว","6. ใส่เลือดหมูและต้มต่อประมาณ 3 นาที","7. ใส่ตำลึง ต้มจนใบสลด","8. ปรุงด้วยซีอิ๊วขาวและพริกไทย","9. ปิดไฟ โรยต้นหอมและผักชี","สังเกตว่าสุก: ตับหมูไม่มีส่วนดิบ เลือดหมูร้อนทั่ว และหมูสับสุกดี","ข้อควรระวัง: เลือกซื้อเลือดหมูที่ผ่านการปรุงสุกและเก็บรักษาอย่างถูกสุขลักษณะ"],"ต้ม","bl"],["15. แกงส้มผักรวม","sea veg","แกงส้ม",["- เตรียม: 10 นาที","- ทำ: 20 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- น้ำพริกแกงส้ม 2 ช้อนโต๊ะ","- กุ้งสด 150 กรัม","- ผักกาดขาว 100 กรัม","- แครอต ½ หัว","- ถั่วฝักยาว 50 กรัม","- น้ำเปล่า 700 มิลลิลิตร","- น้ำมะขามเปียก 3 ช้อนโต๊ะ","- น้ำปลา 1½ ช้อนโต๊ะ","- น้ำตาลปี๊บ 1 ช้อนโต๊ะ","วิธีเตรียม","1. ล้างกุ้งและเอาเส้นดำออก","2. หั่นผักกาดขาวเป็นชิ้น","3. หั่นแครอตเป็นแว่น","4. หั่นถั่วฝักยาวเป็นท่อน","วิธีทำ","1. ตั้งหม้อใส่น้ำเปล่า","2. ละลายน้ำพริกแกงส้มลงในน้ำ","3. เปิดไฟกลาง ต้มจนเดือด","4. ใส่แครอตและถั่วฝักยาวก่อน","5. ต้มประมาณ 4–5 นาที","6. ใส่ผักกาดขาว","7. ใส่กุ้งและต้มจนกุ้งสุก","8. ปรุงด้วยน้ำมะขามเปียก น้ำปลา และน้ำตาลปี๊บ","9. ชิมรสให้เปรี้ยว เค็ม และหวานตามชอบ","สังเกตว่าสุก: กุ้งสุกทั่ว ผักนิ่ม และน้ำแกงเดือดทั่วถึง","ข้อควรระวัง: น้ำพริกแกงแต่ละยี่ห้อมีความเค็มต่างกัน ควรใส่น้ำปลาทีละน้อยแล้วชิม"],"ต้ม","ld"],["16. แกงเขียวหวานไก่","chicken","แกงเขียวหวาน",["- เตรียม: 10 นาที","- ทำ: 20 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- เนื้อไก่หั่นชิ้น 200 กรัม","- กะทิ 400 มิลลิลิตร","- พริกแกงเขียวหวาน 2 ช้อนโต๊ะ","- มะเขือเปราะ 3 ลูก","- มะเขือพวง 2 ช้อนโต๊ะ","- ใบโหระพา 1 กำมือ","- น้ำปลา 1½ ช้อนโต๊ะ","- น้ำตาลปี๊บ 1 ช้อนโต๊ะ","- น้ำเปล่า 100 มิลลิลิตร","วิธีเตรียม","1. ล้างไก่และหั่นเป็นชิ้น","2. ล้างมะเขือเปราะและหั่นเป็นสี่ส่วน","3. เด็ดใบโหระพาและล้างให้สะอาด","วิธีทำ","1. ตั้งหม้อไฟกลาง ใส่กะทิประมาณครึ่งหนึ่ง","2. ใส่พริกแกงเขียวหวาน คนจนละลายและมีกลิ่นหอม","3. ใส่ไก่ลงไป คนให้เข้ากัน","4. เติมกะทิที่เหลือและน้ำเปล่า","5. ต้มประมาณ 10 นาทีจนไก่สุก","6. ใส่มะเขือเปราะและมะเขือพวง","7. ต้มต่อประมาณ 5 นาทีจนมะเขือเริ่มนิ่ม","8. ปรุงด้วยน้ำปลาและน้ำตาลปี๊บ","9. ใส่ใบโหระพา คนเบา ๆ แล้วปิดไฟ","สังเกตว่าสุก: ไก่สุกทั่ว มะเขือเริ่มนิ่ม และน้ำแกงมีกลิ่นหอม","ข้อควรระวัง: อย่าใส่โหระพาตั้งแต่แรก เพราะจะทำให้ใบคล้ำและกลิ่นหาย"],"ต้ม","ld"],["17. แกงเผ็ดหมู","pork","แกงเผ็ด",["- เตรียม: 10 นาที","- ทำ: 20 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- หมูหั่นชิ้น 200 กรัม","- กะทิ 400 มิลลิลิตร","- พริกแกงเผ็ด 2 ช้อนโต๊ะ","- มะเขือเปราะ 3 ลูก","- ใบมะกรูด 3 ใบ","- ใบโหระพา 1 กำมือ","- น้ำปลา 1½ ช้อนโต๊ะ","- น้ำตาลปี๊บ 1 ช้อนโต๊ะ","- น้ำเปล่า 100 มิลลิลิตร","วิธีเตรียม","1. ล้างหมูและหั่นเป็นชิ้นพอดีคำ","2. ล้างมะเขือเปราะและหั่นเป็นสี่ส่วน","3. ฉีกใบมะกรูดและเด็ดใบโหระพา","วิธีทำ","1. ตั้งหม้อไฟกลาง ใส่กะทิครึ่งหนึ่ง","2. ใส่พริกแกงเผ็ด คนให้ละลาย","3. ใส่หมูลงไป ผัดจนเนื้อเริ่มเปลี่ยนสี","4. เติมกะทิที่เหลือและน้ำเปล่า","5. ต้มประมาณ 10 นาทีจนหมูสุก","6. ใส่มะเขือเปราะและใบมะกรูด","7. ต้มต่อประมาณ 5 นาที","8. ปรุงด้วยน้ำปลาและน้ำตาลปี๊บ","9. ใส่ใบโหระพาแล้วปิดไฟ","สังเกตว่าสุก: หมูสุกทั่ว มะเขือเริ่มนิ่ม และน้ำแกงมีสีสม่ำเสมอ","ข้อควรระวัง: ถ้าน้ำแกงข้นเกินไปให้เติมน้ำทีละน้อย"],"ต้ม","ld"],["18. แกงฟักทองหมู","pork veg","ฟักทอง",["- เตรียม: 10 นาที","- ทำ: 20 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ฟักทอง 250 กรัม","- หมูหั่นชิ้น 150 กรัม","- กะทิ 300 มิลลิลิตร","- พริกแกงเผ็ด 1½ ช้อนโต๊ะ","- ใบโหระพา 1 กำมือ","- น้ำปลา 1 ช้อนโต๊ะ","- น้ำตาลปี๊บ 1 ช้อนชา","- น้ำเปล่า 150 มิลลิลิตร","วิธีเตรียม","1. ปอกเปลือกฟักทองและเอาเมล็ดออก","2. หั่นฟักทองเป็นชิ้นขนาดใกล้เคียงกัน","3. ล้างและหั่นหมูเป็นชิ้น","วิธีทำ","1. ตั้งหม้อไฟกลาง ใส่กะทิประมาณครึ่งหนึ่ง","2. ใส่พริกแกงเผ็ด คนให้เข้ากัน","3. ใส่หมูลงไป ผัดจนเริ่มเปลี่ยนสี","4. เติมกะทิที่เหลือและน้ำเปล่า","5. ใส่ฟักทอง ต้มประมาณ 10–12 นาที","6. ใช้ส้อมจิ้มฟักทอง หากเริ่มนิ่มแสดงว่าใกล้สุก","7. ปรุงด้วยน้ำปลาและน้ำตาลปี๊บ","8. ใส่ใบโหระพา คนเบา ๆ แล้วปิดไฟ","สังเกตว่าสุก: ฟักทองนิ่มจนใช้ส้อมจิ้มผ่านได้ และหมูสุกทั่ว","ข้อควรระวัง: อย่าคนแรง เพราะฟักทองที่สุกแล้วอาจแตกเละ"],"ต้ม","ld"],["19. ต้มจืดไข่น้ำ","egg pork","แกงจืด",["- เตรียม: 5 นาที","- ทำ: 10–15 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ไข่ไก่ 3 ฟอง","- น้ำเปล่า 700 มิลลิลิตร","- หมูสับ 100 กรัม","- ผักกาดขาว 100 กรัม","- ซีอิ๊วขาว 1½ ช้อนโต๊ะ","- กระเทียม 2 กลีบ","- พริกไทย ½ ช้อนชา","- ต้นหอมเล็กน้อย","วิธีเตรียม","1. ตอกไข่ใส่ถ้วยและตีให้เข้ากัน","2. ล้างผักกาดขาวและหั่นเป็นชิ้น","3. สับกระเทียม","วิธีทำ","1. ตั้งกระทะใส่น้ำมันเล็กน้อย","2. เทไข่ลงไปทอดเป็นแผ่นให้สุกทั้งสองด้าน","3. ตักไข่ขึ้นพักและหั่นเป็นชิ้น","4. ตั้งหม้อใส่น้ำ 700 มิลลิลิตร","5. ใส่กระเทียมและเปิดไฟกลางจนเดือด","6. ใส่หมูสับ ต้มจนสุกทั่ว","7. ใส่ผักกาดขาวและต้มประมาณ 2 นาที","8. ใส่ไข่เจียวที่หั่นไว้","9. ปรุงด้วยซีอิ๊วขาวและพริกไทย","10. ต้มต่ออีก 1 นาทีแล้วปิดไฟ โรยต้นหอม","สังเกตว่าสุก: หมูสับสุกทั่ว ไข่เจียวสุกทั้งสองด้าน และผักนิ่ม","ข้อควรระวัง: อย่าต้มไข่นานเกินไปหลังใส่ลงหม้อ เพราะไข่อาจดูดน้ำซุปมากเกินไป"],"ต้ม","bld"],["20. ต้มไก่บ้าน","chicken","ไก่บ้าน",["- เตรียม: 15 นาที","- ทำ: 40–60 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- ไก่บ้านหั่นชิ้น 400 กรัม","- น้ำเปล่า 1 ลิตร","- ตะไคร้ 2 ต้น","- ข่า 5 แว่น","- ใบมะกรูด 4 ใบ","- หอมแดง 4 หัว","- มะเขือเทศ 2 ลูก","- น้ำปลา 2 ช้อนโต๊ะ","- เกลือ ½ ช้อนชา","- ผักชีฝรั่งเล็กน้อย","วิธีเตรียม","1. ล้างไก่ให้สะอาด","2. ทุบตะไคร้และหั่นเป็นท่อน","3. เตรียมข่า ใบมะกรูด และหอมแดง","4. หั่นมะเขือเทศเป็นชิ้น","วิธีทำ","1. ใส่น้ำลงหม้อ เปิดไฟกลาง","2. ใส่ตะไคร้ ข่า ใบมะกรูด และหอมแดง","3. เมื่อน้ำเดือด ใส่ไก่ลงไป","4. ลดเป็นไฟกลางค่อนอ่อน","5. ต้มประมาณ 30–50 นาที หรือจนไก่นุ่ม โดยคอยเติมน้ำหากน้ำลดมาก","6. ใส่มะเขือเทศ","7. ปรุงด้วยน้ำปลาและเกลือ","8. ต้มต่อประมาณ 5 นาที","9. โรยผักชีฝรั่งและปิดไฟ","สังเกตว่าสุก: เนื้อไก่สุกถึงด้านใน และสามารถใช้ส้อมจิ้มเนื้อได้โดยไม่พบส่วนดิบ","ข้อควรระวัง: ไก่บ้านมักเหนียวกว่าไก่ทั่วไป จึงต้องใช้เวลาต้มนานกว่า อย่ารีบปิดไฟ"],"ต้ม","ld"],["21. คอหมูย่าง","pork","คอหมูย่าง",["- เตรียม: 15 นาที (ไม่รวมเวลาหมัก)","- ทำ: 15–20 นาที","- ความยาก: ง่าย","วัตถุดิบ","- คอหมู 300 กรัม","- กระเทียม 3 กลีบ","- รากผักชี 1 ราก","- พริกไทย ½ ช้อนชา","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำตาลปี๊บ 1 ช้อนชา","วิธีเตรียม","1. ล้างคอหมูและซับน้ำให้แห้ง","2. โขลกหรือสับกระเทียมกับรากผักชี","3. ผสมซีอิ๊วขาว ซอสหอยนางรม น้ำตาล และพริกไทย","4. คลุกหมูกับเครื่องหมักให้ทั่ว","5. แช่ตู้เย็นอย่างน้อย 30 นาที","วิธีทำ","1. อุ่นเตาย่างหรือกระทะย่างด้วยไฟกลาง","2. วางคอหมูลงบนเตา","3. ย่างด้านแรกประมาณ 5–7 นาที","4. พลิกอีกด้านและย่างต่อประมาณ 5–7 นาที","5. หากชิ้นหมูหนา ให้ลดไฟและย่างต่อจนด้านในสุกทั่ว","6. พักหมูประมาณ 3–5 นาที","7. หั่นเป็นชิ้นบางก่อนเสิร์ฟ","สังเกตว่าสุก: ผิวด้านนอกมีสีน้ำตาล เนื้อด้านในสุกทั่ว ไม่เหลือส่วนดิบ","ข้อควรระวัง: อย่าใช้ไฟแรงเกินไป เพราะผิวหมูจะไหม้ก่อนด้านในสุก"],"ย่าง","ld"],["22. ไก่ย่าง","chicken","ไก่ย่าง",["- เตรียม: 15 นาที (ไม่รวมเวลาหมัก)","- ทำ: 25–35 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- สะโพกไก่ติดหนัง 2 ชิ้น (ประมาณ 400 กรัม)","- กระเทียม 4 กลีบ","- รากผักชี 1 ราก","- พริกไทย ½ ช้อนชา","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำตาล 1 ช้อนชา","- น้ำมันพืช 1 ช้อนชา","วิธีเตรียม","1. ซับไก่ให้แห้ง","2. โขลกกระเทียม รากผักชี และพริกไทย","3. ผสมกับซอสหอยนางรม ซีอิ๊วขาว น้ำตาล และน้ำมัน","4. คลุกไก่ให้ทั่ว","5. แช่ตู้เย็นอย่างน้อย 30 นาที","วิธีทำ","1. อุ่นเตาย่างหรือเตาอบที่ประมาณ 180–190°C","2. วางไก่โดยหันด้านหนังขึ้น","3. ย่างหรืออบประมาณ 15 นาที","4. พลิกด้านและทำต่อประมาณ 10–15 นาที","5. ตรวจสอบว่าไก่สุกถึงด้านใน โดยเฉพาะบริเวณใกล้กระดูก","6. พักไก่ก่อนเสิร์ฟ","สังเกตว่าสุก: เนื้อไก่ไม่ดิบบริเวณกระดูก และอุณหภูมิใจกลางถึง 74°C","ข้อควรระวัง: ห้ามนำไก่ที่หมักดิบไปทาซ้ำบนไก่สุก เว้นแต่จะนำซอสไปต้มให้เดือดก่อน"],"ย่าง","ld"],["23. หมูปิ้ง","pork","หมูปิ้ง",["- เตรียม: 15 นาที (ไม่รวมเวลาหมัก)","- ทำ: 10–15 นาที","- ความยาก: ง่าย","วัตถุดิบ","- หมูสันคอหรือสันนอก 300 กรัม","- กระเทียม 3 กลีบ","- รากผักชี 1 ราก","- พริกไทย ½ ช้อนชา","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำตาลปี๊บ 1 ช้อนโต๊ะ","- กะทิ 2 ช้อนโต๊ะ","วิธีเตรียม","1. หั่นหมูเป็นชิ้นบาง ๆ","2. โขลกกระเทียม รากผักชี และพริกไทย","3. ผสมเครื่องปรุงทั้งหมด","4. คลุกหมูกับเครื่องหมักให้ทั่ว","5. แช่ตู้เย็นอย่างน้อย 1 ชั่วโมง","6. เสียบหมูเข้ากับไม้เสียบ โดยไม่อัดแน่นเกินไป","วิธีทำ","1. อุ่นเตาย่างไฟกลาง","2. วางหมูลงบนเตา","3. พลิกหมูทุก 1–2 นาทีเพื่อให้สุกทั่ว","4. ย่างประมาณ 10–15 นาที ขึ้นอยู่กับความหนา","5. ตรวจดูว่าไม่มีเนื้อดิบตรงกลาง","6. นำออกจากเตาและพักก่อนเสิร์ฟ","สังเกตว่าสุก: หมูมีสีน้ำตาลทั่ว เนื้อด้านในสุก และไม่มีส่วนดิบ","ข้อควรระวัง: หากใช้ไม้เสียบไม้ไผ่ ควรแช่น้ำก่อนประมาณ 20 นาที เพื่อลดโอกาสไหม้"],"ย่าง","bl"],["24. หมูสะเต๊ะ","pork","สะเต๊ะ",["- เตรียม: 20 นาที (ไม่รวมเวลาหมัก)","- ทำ: 15 นาที","- ความยาก: ปานกลาง","วัตถุดิบหมูสะเต๊ะ","- หมูหั่นชิ้นบาง 300 กรัม","- ผงกะหรี่ 1 ช้อนชา","- ผงขมิ้น ½ ช้อนชา","- กะทิ 3 ช้อนโต๊ะ","- น้ำตาล 1 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำมันพืช 1 ช้อนชา","วัตถุดิบน้ำจิ้มแบบง่าย","- เนยถั่ว 3 ช้อนโต๊ะ","- กะทิ 100 มิลลิลิตร","- น้ำพริกแกงเผ็ด ½ ช้อนชา","- น้ำตาล 1 ช้อนโต๊ะ","- น้ำมะขามเปียก 1 ช้อนโต๊ะ","- น้ำปลา ½ ช้อนชา","วิธีเตรียม","1. หั่นหมูเป็นชิ้นบางและยาว","2. ผสมผงกะหรี่ ขมิ้น กะทิ น้ำตาล ซีอิ๊วขาว และน้ำมัน","3. คลุกหมูกับเครื่องหมัก","4. แช่ตู้เย็นอย่างน้อย 1 ชั่วโมง","5. เสียบหมูลงไม้สะเต๊ะ","วิธีทำน้ำจิ้ม","1. ตั้งหม้อไฟอ่อน","2. ใส่กะทิและน้ำพริกแกงเผ็ด คนให้เข้ากัน","3. ใส่เนยถั่ว น้ำตาล น้ำมะขาม และน้ำปลา","4. คนจนส่วนผสมข้นขึ้น","5. ปิดไฟและพักไว้","วิธีย่าง","1. อุ่นเตาย่างไฟกลาง","2. วางหมูสะเต๊ะลงบนเตา","3. พลิกทุก 1–2 นาที","4. ย่างจนหมูสุกทั่ว","5. เสิร์ฟพร้อมน้ำจิ้ม","สังเกตว่าสุก: หมูมีสีเหลืองน้ำตาลและสุกถึงด้านใน","ข้อควรระวัง: น้ำจิ้มมีเนยถั่ว ควรแจ้งผู้รับประทานที่แพ้ถั่ว"],"ย่าง","ld"],["25. ปลานิลเผาเกลือ","sea","ปลานิล",["- เตรียม: 15 นาที","- ทำ: 25–35 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- ปลานิล 1 ตัว (ประมาณ 500–700 กรัม)","- เกลือเม็ด ½ ถ้วย","- แป้งสาลี 2 ช้อนโต๊ะ","- ตะไคร้ 2 ต้น","- ใบเตย 2 ใบ (ถ้ามี)","วิธีเตรียม","1. ให้ร้านทำความสะอาดปลาและเอาเครื่องในออก","2. ล้างปลาและซับน้ำส่วนเกิน","3. ทุบตะไคร้พอแตกแล้วใส่เข้าไปในท้องปลา","4. ผสมเกลือกับแป้งสาลี","5. ทาส่วนผสมเกลือให้ทั่วผิวปลา","วิธีทำ","1. อุ่นเตาย่างไฟกลาง","2. วางปลาบนตะแกรง","3. ย่างด้านแรกประมาณ 12–15 นาที","4. พลิกปลาอย่างระมัดระวัง","5. ย่างอีกด้านประมาณ 12–15 นาที","6. ตรวจสอบเนื้อส่วนหนาที่สุดว่าไม่มีส่วนดิบ","7. นำลงจากเตาและพักก่อนแกะเนื้อ","สังเกตว่าสุก: เนื้อปลาด้านในเปลี่ยนเป็นสีขาวขุ่นและแยกออกจากก้างได้ง่าย หรือมีอุณหภูมิใจกลาง 63°C","ข้อควรระวัง: ระวังก้างปลา และอย่าใช้มือเปล่าจับตะแกรงร้อน"],"ย่าง","ld"],["26. ปลาหมึกย่าง","sea","ปลาหมึกย่าง",["- เตรียม: 10 นาที","- ทำ: 5–8 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ปลาหมึกสด 300 กรัม","- เกลือ ½ ช้อนชา","- น้ำมันพืช 1 ช้อนชา","วัตถุดิบน้ำจิ้ม","- พริกขี้หนู 5 เม็ด","- กระเทียม 3 กลีบ","- น้ำปลา 1 ช้อนโต๊ะ","- น้ำมะนาว 2 ช้อนโต๊ะ","- น้ำตาล 1 ช้อนชา","- น้ำเปล่า 1 ช้อนโต๊ะ","วิธีเตรียม","1. ทำความสะอาดปลาหมึก เอาเครื่องในและแกนแข็งออก","2. ล้างให้สะอาดและพักให้สะเด็ดน้ำ","3. บั้งตัวปลาหมึกเป็นตารางตื้น ๆ","4. คลุกเกลือและน้ำมันเล็กน้อย","วิธีทำน้ำจิ้ม","1. สับพริกและกระเทียม","2. ผสมน้ำปลา น้ำมะนาว น้ำตาล และน้ำเปล่า","3. คนจนน้ำตาลละลาย","วิธีย่าง","1. อุ่นเตาย่างไฟกลางค่อนแรง","2. วางปลาหมึกลงบนเตา","3. ย่างด้านละประมาณ 2–4 นาที","4. พลิกให้สุกทั่วถึง","5. นำขึ้นจากเตาเมื่อเนื้อปลาหมึกทึบและสุก","สังเกตว่าสุก: เนื้อปลาหมึกเปลี่ยนจากใสเป็นสีขาวขุ่นและมีเนื้อแน่นขึ้น","ข้อควรระวัง: อย่าย่างนานเกินไป เพราะปลาหมึกจะแข็งและเหนียว"],"ย่าง","ld"],["27. ซี่โครงหมูย่าง","pork","ซี่โครง",["- เตรียม: 15 นาที (ไม่รวมเวลาหมัก)","- ทำ: 35–50 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- ซี่โครงหมู 500 กรัม","- กระเทียม 4 กลีบ","- พริกไทย ½ ช้อนชา","- ซอสหอยนางรม 2 ช้อนโต๊ะ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- น้ำผึ้ง 1 ช้อนโต๊ะ","- น้ำมันพืช 1 ช้อนชา","- น้ำเปล่า 3 ช้อนโต๊ะ","วิธีเตรียม","1. ล้างซี่โครงหมูและซับน้ำ","2. สับกระเทียม","3. ผสมกระเทียม พริกไทย ซอสหอยนางรม ซีอิ๊วขาว น้ำผึ้ง และน้ำมัน","4. คลุกซี่โครงกับเครื่องหมัก","5. แช่ตู้เย็นอย่างน้อย 1 ชั่วโมง","วิธีทำ","1. อุ่นเตาอบที่ 180°C","2. วางซี่โครงในถาดอบ","3. เติมน้ำเปล่าและปิดถาดด้วยฟอยล์","4. อบประมาณ 30 นาที","5. เปิดฟอยล์และอบต่ออีก 10–15 นาทีจนผิวเริ่มเหลือง","6. ตรวจสอบว่าเนื้อสุกทั่ว","7. พักก่อนเสิร์ฟ","สังเกตว่าสุก: เนื้อหมูสุกทั่ว ไม่เหลือส่วนดิบใกล้กระดูก และเนื้อเริ่มนุ่ม","ข้อควรระวัง: หากใช้เตาย่างแทนเตาอบ ให้ใช้ไฟกลางค่อนอ่อนและพลิกบ่อย ๆ เพราะซี่โครงมีความหนา"],"ย่าง","ld"],["28. ปีกไก่ย่าง","chicken","ปีกไก่",["- เตรียม: 10 นาที (ไม่รวมเวลาหมัก)","- ทำ: 20–25 นาที","- ความยาก: ง่าย","วัตถุดิบ","- ปีกไก่ 6 ชิ้น","- กระเทียม 3 กลีบ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำผึ้ง 1 ช้อนโต๊ะ","- พริกไทย ½ ช้อนชา","- น้ำมันพืช 1 ช้อนชา","วิธีเตรียม","1. ล้างปีกไก่และซับให้แห้ง","2. สับกระเทียม","3. ผสมเครื่องปรุงทั้งหมด","4. คลุกปีกไก่กับเครื่องหมัก","5. แช่ตู้เย็นอย่างน้อย 30 นาที","วิธีทำ","1. อุ่นเตาอบที่ 190°C","2. วางปีกไก่บนตะแกรงหรือถาดอบ","3. อบประมาณ 10–12 นาที","4. พลิกปีกไก่","5. อบต่ออีก 10–12 นาที","6. ตรวจสอบบริเวณใกล้กระดูกว่าไก่สุกทั่ว","7. พักก่อนเสิร์ฟ","สังเกตว่าสุก: ผิวไก่มีสีน้ำตาลทอง เนื้อด้านในไม่ดิบ และอุณหภูมิใจกลางถึง 74°C","ข้อควรระวัง: น้ำผึ้งทำให้ผิวไหม้ได้ง่าย หากสีเข้มเร็วให้ลดอุณหภูมิเตา"],"ย่าง","ld"],["29. ตับหมูย่าง","pork","ตับ",["- เตรียม: 10 นาที","- ทำ: 8–12 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- ตับหมู 250 กรัม","- กระเทียม 3 กลีบ","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำตาล ½ ช้อนชา","- พริกไทย ½ ช้อนชา","- น้ำมันพืช 1 ช้อนชา","วิธีเตรียม","1. ล้างตับหมูให้สะอาด","2. หั่นเป็นชิ้นหนาประมาณ 1–1.5 เซนติเมตร","3. สับกระเทียม","4. ผสมซีอิ๊วขาว ซอสหอยนางรม น้ำตาล พริกไทย และกระเทียม","5. คลุกตับกับเครื่องหมักประมาณ 15–20 นาที","วิธีทำ","1. อุ่นเตาย่างไฟกลาง","2. วางตับลงบนเตา","3. ย่างด้านแรกประมาณ 3–4 นาที","4. พลิกอีกด้านและย่างต่อ","5. ลดไฟหากผิวด้านนอกเริ่มเข้มเร็วเกินไป","6. ปรุงจนตับสุกทั่วถึง โดยอุณหภูมิใจกลางควรถึง 71°C","7. นำลงจากเตาและพักก่อนเสิร์ฟ","สังเกตว่าสุก: เนื้อตับไม่เหลือส่วนดิบตรงกลาง และสุกทั่วถึง","ข้อควรระวัง: ไม่ควรรับประทานตับหมูที่ยังดิบหรือกึ่งสุกกึ่งดิบ"],"ย่าง","ld"],["30. เนื้อย่าง","beef","เนื้อย่าง",["- เตรียม: 10 นาที (ไม่รวมเวลาหมัก)","- ทำ: 10–15 นาที","- ความยาก: ปานกลาง","วัตถุดิบ","- เนื้อวัวสำหรับย่าง 300 กรัม","- กระเทียมสับ 3 กลีบ","- พริกไทย ½ ช้อนชา","- ซีอิ๊วขาว 1 ช้อนโต๊ะ","- ซอสหอยนางรม 1 ช้อนโต๊ะ","- น้ำมันพืช 1 ช้อนชา","วิธีเตรียม","1. เลือกเนื้อวัวที่เหมาะกับการย่าง เช่น เนื้อสันนอก","2. ซับเนื้อให้แห้ง","3. ผสมกระเทียม พริกไทย ซีอิ๊วขาว ซอสหอยนางรม และน้ำมัน","4. ทาเครื่องหมักให้ทั่วเนื้อ","5. แช่ตู้เย็นประมาณ 30 นาที","วิธีทำ","1. นำเนื้อออกจากตู้เย็นก่อนย่างประมาณ 10 นาที","2. อุ่นกระทะย่างหรือเตาย่างด้วยไฟกลางค่อนแรง","3. วางเนื้อลงบนกระทะ","4. ย่างด้านแรกประมาณ 3–5 นาที","5. พลิกอีกด้านและย่างต่อประมาณ 3–5 นาที ขึ้นอยู่กับความหนา","6. ตรวจสอบอุณหภูมิใจกลางเนื้อ โดยเนื้อวัวชิ้นเต็มควรถึง 63°C และพักอย่างน้อย 3 นาที","7. นำลงจากเตาและพักเนื้อก่อนหั่น","8. หั่นขวางเส้นใยเนื้อเพื่อให้เคี้ยวง่ายขึ้น","สังเกตว่าสุก: ผิวด้านนอกมีสีน้ำตาล เนื้อด้านในสุกตามระดับที่ต้องการ และผ่านอุณหภูมิที่ปลอดภัย","ข้อควรระวัง: หากใช้เนื้อบดหรือเนื้อที่ถูกทำให้นุ่มด้วยการแทงเข็ม ควรปรุงให้สุกทั่วถึงมากกว่าเนื้อชิ้นเต็ม"],"ย่าง","ld"]];
+const INTRO=["รวมสูตรอาหาร 30 เมนู ฉบับมือใหม่","ปริมาณมาตรฐาน: 2 ที่","อุปกรณ์พื้นฐาน: เขียง มีด กระทะ หม้อ ตะหลิว ทัพพี ช้อนตวง","เครื่องปรุงพื้นฐาน: น้ำปลา ซีอิ๊วขาว ซอสหอยนางรม น้ำตาล น้ำมันพืช เกลือ","หมวดที่ 1: เมนูผัด 10 เมนู","หมวดที่ 2: เมนูต้มและแกง 10 เมนู","หมวดที่ 3: เมนูย่าง 10 เมนู"],TAIL=["คำแนะนำสำหรับผู้เริ่มทำอาหาร","1. เตรียมวัตถุดิบให้ครบก่อนเปิดเตา จะช่วยลดความผิดพลาดระหว่างทำอาหาร","2. เริ่มจากไฟกลาง หากไม่แน่ใจว่าเตาร้อนแค่ไหน อย่าเพิ่งใช้ไฟแรง","3. ปรุงรสทีละน้อย โดยเฉพาะน้ำปลาและซีอิ๊ว เพราะเติมเพิ่มได้ แต่แก้ความเค็มยาก","4. หั่นวัตถุดิบให้มีขนาดใกล้เคียงกัน จะช่วยให้อาหารสุกพร้อมกัน","5. แยกเขียงและอุปกรณ์ของเนื้อดิบกับอาหารสุก เพื่อป้องกันการปนเปื้อน","6. ล้างมือหลังจับเนื้อดิบ และไม่ควรวางอาหารสุกบนจานที่เคยใส่เนื้อดิบโดยไม่ล้างก่อน","7. เก็บอาหารที่เหลือเข้าตู้เย็นภายใน 2 ชั่วโมง ไม่ควรวางทิ้งไว้ที่อุณหภูมิห้องนาน","8. ถ้าทำครั้งแรก ให้ทำตามปริมาณในสูตรก่อน เมื่อทำคล่องแล้วค่อยปรับรสตามชอบ","แหล่งข้อมูลสำหรับตรวจสอบความปลอดภัยอาหาร","สูตรเหล่านี้เป็นสูตรปรับให้ง่ายสำหรับผู้เริ่มต้น ส่วนหลักความปลอดภัยในการปรุงและเก็บอาหารสามารถตรวจสอบเพิ่มเติมได้จาก:","- กรมอนามัย กระทรวงสาธารณสุข: https://anamai.moph.go.th/","- องค์การอนามัยโลก (WHO) — Five Keys to Safer Food: https://www.who.int/teams/nutrition-and-food-safety/food-safety-and-quality/five-keys-to-safer-food","- FoodSafety.gov — Safe Minimum Internal Temperatures: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures","จบครบ 30 เมนู"];
+const ings=m=>m[3].filter(t=>t.startsWith("- ")).join();
+const $=i=>document.getElementById(i);
+let last;
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+let fav=new Set(),audio,full=false;
+try{fav=new Set(JSON.parse(localStorage.getItem("fav")||"[]"))}catch(e){}
+const heart=()=>{const on=fav.has(last[0]);$("fav").textContent=on?"♥ อยู่ในเมนูโปรด":"♡ เก็บเป็นเมนูโปรด";$("fav").setAttribute("aria-pressed",on)};
+const marks=()=>[...$("pick").options].forEach(o=>{if(o.value!=="")o.textContent=(fav.has(M[o.value][0])?"♥ ":"")+M[o.value][0]});
+$("fav").onclick=()=>{fav.has(last[0])?fav.delete(last[0]):fav.add(last[0]);try{localStorage.setItem("fav",JSON.stringify([...fav]))}catch(e){}heart();marks()};
+function party(){
+  for(let i=0;i<60;i++){const s=el("i");s.className="spark";s.style.left=Math.random()*100+"vw";s.style.background=["#e0a21b","#b22a20","#3f7d32","#e96f2d"][i%4];s.style.animationDelay=Math.random()*.6+"s";document.body.append(s);setTimeout(()=>s.remove(),2600)}
+}
+function ready(){
+  const all=[...$("body").querySelectorAll("input")],n=all.filter(c=>c.checked).length,done=n===all.length&&n>0;
+  $("bar").max=all.length||1;$("bar").value=n;
+  $("count").textContent=done?"วัตถุดิบครบแล้ว ลุยเลย! 🎉":"มีวัตถุดิบแล้ว "+n+" จาก "+all.length;
+  if(done&&!full)party();full=done;
+}
+$("body").onchange=ready;
+function beep(){
+  if(!audio)return;
+  [0,.4,.8].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.25)});
+}
+function timer(p,t){
+  const m=t.match(/(\d+)(?:[–-]\d+)?\s*(วินาที|นาที)/);if(!m)return;
+  const sec=m[1]*(m[2]==="นาที"?60:1),label="⏱ จับเวลา "+m[1]+" "+m[2],b=el("button",label);
+  b.type="button";b.className="timer";let id;
+  const stop=text=>{clearInterval(id);id=null;b.classList.remove("on");b.textContent=text};
+  b.onclick=()=>{
+    if(id)return stop(label);
+    try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+    b.classList.remove("done");b.classList.add("on");const end=Date.now()+sec*1000;
+    const tick=()=>{
+      if(!b.isConnected)return clearInterval(id);
+      const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+      b.textContent="หยุด "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+      if(!s){stop("ครบเวลาแล้ว!");b.classList.add("done");beep()}
+    };
+    id=setInterval(tick,250);tick();
+  };
+  p.append(b);
+}
+function body(lines){
+  const box=$("body"),jump=$("jump");box.replaceChildren();jump.replaceChildren();
+  let ul,ing=false;
+  const head=t=>{const x=el("h3",t);box.append(x);const j=el("button",t);j.type="button";j.onclick=()=>x.scrollIntoView();jump.append(j)};
+  head("เวลาและความยาก");
+  for(const t of lines){
+    if(t.startsWith("- ")){
+      if(!ul){ul=el("ul");if(ing)ul.className="board";box.append(ul)}
+      const li=el("li"),text=t.slice(2);
+      if(ing){const l=el("label"),c=el("input");c.type="checkbox";l.append(c,el("span",text));li.append(l)}else li.textContent=text;
+      ul.append(li);continue;
+    }
+    ul=null;
+    if(/^(วัตถุดิบ|วิธี|เครื่องปรุง)/.test(t)){ing=/^(วัตถุดิบ|เครื่องปรุง)/.test(t);head(t)}
+    else{const p=el("p",t);if(/^(สังเกตว่าสุก|ข้อควรระวัง)/.test(t))p.className="tip";if(/^\d+\./.test(t)){p.classList.add("step");timer(p,t)}box.append(p)}
+  }
+}
+for(const [id,lines] of [["intro",INTRO],["tail",TAIL]])for(const t of lines){
+  const p=el("p"),u=t.match(/https?:\/\/\S+/);
+  if(u){const a=el("a",u[0]);a.href=u[0];p.append(t.slice(0,u.index),a)}else p.textContent=t;
+  $(id).append(p);
+}
+M.forEach((m,i)=>{const o=el("option",m[0]);o.value=i;$("pick").append(o)});
+marks();
+$("pick").onchange=()=>{if($("pick").value!=="")show(M[$("pick").value])};
+const cache={};
+const info=t=>cache[t]||(cache[t]=fetch("https://th.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(r=>r.json()).catch(()=>({})));
+const source=d=>"https://th.wikipedia.org/wiki/File:"+encodeURIComponent(decodeURIComponent(d.originalimage.source.split("/").pop()));
+async function photo(m){
+  const img=$("photo");img.hidden=true;img.removeAttribute("src");$("nophoto").hidden=false;$("credit").textContent="";
+  const d=await info(m[2]);
+  if(m!==last||!d.thumbnail)return;
+  img.src=d.thumbnail.source;img.alt=m[0];img.hidden=false;$("nophoto").hidden=true;
+  const a=document.createElement("a");a.href=source(d);a.textContent="ที่มารูป ผู้ถ่าย และสัญญาอนุญาต (Wikimedia)";$("credit").append(a);
+}
+function spin(list,win){
+  const s=$("slot"),lock=v=>["go","pick","cat","kind","meal","noPork","noSea","onlyFav","fav"].forEach(i=>$(i).disabled=v);
+  const put=m=>s.replaceChildren(el("span",m[0].replace(/^\d+\. /,"")));
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){s.hidden=true;show(win);return}
+  lock(true);$("card").hidden=true;s.hidden=false;s.className="";
+  let n=0;
+  (function tick(){
+    if(n<18){put(list[n%list.length]);setTimeout(tick,60+n*n);n++;return}
+    put(win);s.className="win";
+    setTimeout(()=>{lock(false);s.hidden=true;show(win)},700);
+  })();
+}
+function show(m){
+  last=m;$("card").hidden=false;$("msg").textContent="";
+  $("name").textContent=m[0];$("meta").textContent="หมวด"+m[4];
+  body(m[3]);full=false;ready();heart();
+  const c=$("card");c.classList.remove("in");void c.offsetWidth;c.classList.add("in");
+  photo(m);
+}
+$("go").onclick=()=>{
+  const k=$("kind").value;
+  const c=$("cat").value,meal=$("meal").value;
+  let list=M.filter(m=>(!$("onlyFav").checked||fav.has(m[0]))&&(!c||m[4]===c)&&(!k||m[1].includes(k))&&(!meal||m[5].includes(meal))&&(!$("noPork").checked||!(m[0]+ings(m)).includes("หมู"))&&(!$("noSea").checked||(!m[1].includes("sea")&&!/หอย|กุ้ง|กะปิ|พริกแกง|น้ำพริกเผา|ซีฟู้ด/.test(ings(m)))));
+  $("msg").textContent=list.length?"":($("onlyFav").checked&&!fav.size?"ยังไม่มีเมนูโปรด กดหัวใจที่เมนูก่อนนะ":"ไม่พบเมนู ลองลดตัวกรอง");
+  $("card").hidden=!list.length;
+  if(!list.length)return;
+  if(list.length>1)list=list.filter(m=>m!==last);
+  spin(list,list[Math.floor(Math.random()*list.length)]);
+};
+
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const notes=load("notes",{}),done=new Set(load("done",[]));
+let chefTimer;
+function say(t){$("chef").textContent="👨‍🍳 "+t;$("chef").hidden=false;clearTimeout(chefTimer);chefTimer=setTimeout(()=>$("chef").hidden=true,3000)}
+function sfx(type){
+  if(!$("sound").checked)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    const g=audio.createGain(),t=audio.currentTime;g.connect(audio.destination);let s;
+    if(type==="sizzle"){
+      const buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate),d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()>.6?1:.2);
+      s=audio.createBufferSource();s.buffer=buf;const f=audio.createBiquadFilter();f.type="highpass";f.frequency.value=3000;s.connect(f);f.connect(g);g.gain.value=.15;
+    }else{s=audio.createOscillator();s.frequency.value=1320;s.connect(g);g.gain.value=.15}
+    g.gain.exponentialRampToValueAtTime(.001,t+(type==="sizzle"?1:.5));s.start(t);s.stop(t+1);
+  }catch(e){}
+}
+$("go").addEventListener("click",()=>{sfx("sizzle");say("กำลังเลือกเมนูให้นะ!")});
+function stars(){
+  const n=(notes[last[0]]||{}).star||0;
+  $("stars").replaceChildren(...[1,2,3,4,5].map(i=>{const b=el("button",i<=n?"★":"☆");b.type="button";b.setAttribute("aria-label",i+" ดาว");b.onclick=()=>{(notes[last[0]]=notes[last[0]]||{}).star=i;save("notes",notes);stars();sfx("ding")};return b}));
+}
+$("note").oninput=()=>{(notes[last[0]]=notes[last[0]]||{}).text=$("note").value;save("notes",notes)};
+function badges(){
+  const list=[[1,"🥚 ครัวมือใหม่"],[5,"🍳 พ่อครัวฝึกหัด"],[10,"🔥 เจ้ากระทะ"],[20,"🏆 เชฟประจำบ้าน"],[30,"👑 ครบ 30 เมนู"]];
+  $("badges").replaceChildren(el("p","ทำสำเร็จแล้ว "+done.size+" เมนู"),...list.map(([n,t])=>el("p",done.size>=n?t:"🔒 ทำครบ "+n+" เมนู")));
+}
+$("cooked").onclick=()=>{done.add(last[0]);save("done",[...done]);badges();party();sfx("ding");say("เก่งมาก! สำเร็จอีกหนึ่งเมนู")};
+function grab(li){
+  const box=li.querySelector("input"),text=li.querySelector("span").textContent,h=el("b","✋");h.className="grab";li.append(h);
+  h.onpointerdown=e=>{
+    e.preventDefault();h.setPointerCapture(e.pointerId);
+    const g=el("div",text);g.className="ghost";document.body.append(g);
+    const over=e=>{const r=$("pot").getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top-20&&e.clientY<r.bottom+20};
+    const move=e=>{g.style.left=e.clientX-40+"px";g.style.top=e.clientY-40+"px";$("pot").classList.toggle("hit",over(e))};
+    const end=e=>{g.remove();$("pot").classList.remove("hit");h.onpointermove=h.onpointerup=h.onpointercancel=null;if(e.type==="pointerup"&&over(e)){box.checked=true;ready();say("ใส่ลงหม้อแล้ว!")}};
+    h.onpointermove=move;h.onpointerup=h.onpointercancel=end;move(e);
+  };
+}
+
+grab=()=>{};
+const PICS=[["พริกแกง","พริกแกง"],["พริกหวาน","พริกหวาน"],["ข้าวโพดอ่อน","ข้าวโพดอ่อน"],["เต้าหู้ไข่","เต้าหู้ไข่"],["ปลาหมึก","ปลาหมึก"],["เลือดหมู","เลือดหมู"],["ตับหมู","ตับหมู"],["ซี่โครงหมู","ซี่โครงหมู"],["เต้าเจี้ยว","เต้าเจี้ยว"],["กะหล่ำปลี","กะหล่ำปลี"],["กะหล่ำดอก","กะหล่ำดอก"],["เม็ดมะม่วง","มะม่วงหิมพานต์"],["หอมหัวใหญ่","หอมใหญ่"],["บรอกโคลี","บรอกโคลี"],["ผักกาดขาว","ผักกาดขาว"],["รากผักชี","รากผักชี"],["ผักชีฝรั่ง","ผักชีฝรั่ง"],["ตำลึง","ตำลึง"],["ถั่วฝักยาว","ถั่วฝักยาว"],["มะเขือเปราะ","มะเขือเปราะ"],["มะเขือพวง","มะเขือพวง"],["โหระพา","โหระพา"],["ฟักทอง","ฟักทอง"],["ผงกะหรี่","ผงกะหรี่"],["ผงขมิ้น","ผงขมิ้น"],["เนยถั่ว","เนยถั่ว"],["แป้งสาลี","แป้งสาลี"],["ใบเตย","ใบเตย"],["น้ำผึ้ง","น้ำผึ้ง"],["น้ำปลา","น้ำปลา"],["ซอสหอย","ซอสหอยนางรม"],["ซีอิ๊ว","ซีอิ๊ว"],["น้ำมันพืช","น้ำมันพืช"],["น้ำตาล","น้ำตาล"],["น้ำมะขาม","มะขาม"],["น้ำเปล่า","น้ำ","💧"],["กะทิ","กะทิ","🥥"],["กะเพรา","กะเพรา","🌿"],["กระเทียม","กระเทียม","🧄"],["หอมแดง","หอมแดง","🧅"],["ต้นหอม","ต้นหอม","🌿"],["พริกไทย","พริกไทย"],["พริก","พริก","🌶️"],["ไข่","ไข่ (อาหาร)","🥚"],["กุ้ง","กุ้ง","🦐"],["หมู","เนื้อหมู","🥩"],["ไก่","เนื้อไก่","🍗"],["เนื้อ","เนื้อวัว","🥩"],["ปลา","ปลา","🐟"],["ข้าว","ข้าวสวย","🍚"],["เส้น","ก๋วยเตี๋ยว","🍜"],["เต้าหู้","เต้าหู้"],["ถั่วงอก","ถั่วงอก","🌱"],["ถั่วลิสง","ถั่วลิสง","🥜"],["กุยช่าย","กุยช่าย","🌿"],["คะน้า","คะน้า","🥬"],["ผักบุ้ง","ผักบุ้ง","🥬"],["มะนาว","มะนาว","🍋"],["เห็ด","เห็ด","🍄"],["เกลือ","เกลือ","🧂"],["ตะไคร้","ตะไคร้","🌿"],["ข่า","ข่า"],["ใบมะกรูด","มะกรูด","🍃"],["มะเขือเทศ","มะเขือเทศ","🍅"],["หัวหอม","หอมใหญ่","🧅"],["แครอต","แคร์รอต"],["ผักชี","ผักชี"]];
+const countEl=$("count"),barEl=$("bar");
+function tray(){
+  const boxes=[...$("body").querySelectorAll("ul.board input")],t=el("div"),pot=el("div","ลากมาใส่หม้อ หรือแตะรูป"),flame=el("div"),credits=el("details");
+  t.id="tray";pot.id="pot";flame.className="flame";
+  for(let i=0;i<7;i++)flame.append(el("i"));
+  const knob=el("button");knob.type="button";knob.id="ignite";knob.disabled=true;knob.setAttribute("aria-label","บิดจุดเตา");
+  knob.onclick=()=>{pot.classList.add("lit");sfx("sizzle");ready();party()};
+  flame.append(knob);credits.id="credits";credits.append(el("summary","ที่มารูปวัตถุดิบ"));
+  const sync=[];
+  boxes.forEach(box=>{
+    const text=box.nextElementSibling.textContent,hit=PICS.find(x=>text.includes(x[0])),b=el("button"),pic=el("span");
+    b.type="button";b.className="item";pic.className="pic";b.append(pic,el("span",text));t.append(b);
+    if(hit){
+      const own=el("img");own.alt="";own.onload=()=>pic.replaceChildren(own);
+      own.onerror=()=>info(hit[1]).then(d=>{if(!d.thumbnail)return;const i=el("img");i.alt="";i.onload=()=>{pic.replaceChildren(i);if(d.originalimage){const a=el("a",hit[0]+" ");a.href=source(d);credits.append(a)}};i.src=d.thumbnail.source});
+      own.src="images/"+encodeURIComponent(hit[0]==="แครอ"?"แครอต":hit[0])+".jpg";
+    }
+    const paint=()=>{b.classList.toggle("in",box.checked);b.setAttribute("aria-pressed",box.checked)};sync.push(paint);paint();
+    const set=v=>{box.checked=v;paint();ready();if(v){say("ใส่ลงหม้อแล้ว!")}};
+    b.onclick=e=>{if(!e.detail)set(!box.checked)};
+    b.onpointerdown=e=>{
+      if(e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);
+      const x=e.clientX,y=e.clientY;let g,moved=false;
+      const over=e=>{const r=pot.getBoundingClientRect();return e.clientX>r.left-20&&e.clientX<r.right+20&&e.clientY>r.top-30&&e.clientY<r.bottom+30};
+      b.onpointermove=e=>{
+        if(!moved&&Math.hypot(e.clientX-x,e.clientY-y)<8)return;moved=true;
+        if(!g){g=b.cloneNode(true);g.classList.add("ghost");document.body.append(g)}
+        g.style.left=e.clientX-48+"px";g.style.top=e.clientY-60+"px";pot.classList.toggle("hit",over(e));
+        if(e.clientY>innerHeight-60)scrollBy(0,12);else if(e.clientY<60)scrollBy(0,-12);
+      };
+      b.onpointerup=b.onpointercancel=e=>{
+        if(g)g.remove();pot.classList.remove("hit");b.onpointermove=b.onpointerup=b.onpointercancel=null;
+        if(e.type!=="pointerup")return;
+        if(!moved)set(!box.checked);else if(over(e))set(true);
+      };
+    };
+  });
+  $("body").onchange=()=>{ready();sync.forEach(f=>f())};
+  $("ready").replaceChildren(t,pot,flame,countEl,barEl,credits);
+}
+const wikiPhoto=photo;
+photo=m=>{
+  const own=new Image();
+  own.onload=()=>{if(m!==last)return;const img=$("photo");img.src=own.src;img.alt=m[0];img.hidden=false;$("nophoto").hidden=true;$("credit").textContent=""};
+  own.onerror=()=>{if(m===last)wikiPhoto(m)};
+  $("photo").hidden=true;$("nophoto").hidden=false;$("credit").textContent="";
+  own.src="images/menu"+parseInt(m[0])+".jpg";
+};
+const baseShow=show;
+show=m=>{
+  baseShow(m);
+  $("body").querySelectorAll("ul.board li").forEach(grab);
+  tray();ready();
+  stars();$("note").value=(notes[m[0]]||{}).text||"";$("shopbox").hidden=true;sfx("ding");say("วันนี้ทำ "+m[0].replace(/^\d+\. /,"")+" กัน!");
+};
+$("shop").onclick=()=>{
+  const need=[...$("body").querySelectorAll("ul.board input")].filter(c=>!c.checked).map(c=>"- "+c.nextElementSibling.textContent);
+  $("shoptext").value=need.length?last[0]+"\n"+need.join("\n"):"มีครบแล้ว ไม่ต้องซื้อเพิ่ม";$("shopbox").hidden=false;
+};
+$("copy").onclick=()=>{$("shoptext").select();try{document.execCommand("copy");say("คัดลอกแล้ว")}catch(e){}};
+const items=["หมู","ไก่","กุ้ง","ปลา","ไข่","เนื้อวัว","เต้าหู้","เห็ด","ผักกาดขาว","กะหล่ำปลี","ผักบุ้ง","แครอต","ฟักทอง","กะทิ","ข้าวสวย","กระเทียม"];
+for(const t of items){const l=el("label"),c=el("input");c.type="checkbox";c.value=t;l.append(c," "+t);$("fridge").append(l)}
+$("fridge").onchange=()=>{
+  const have=[...$("fridge").querySelectorAll("input:checked")].map(c=>c.value);
+  const top=M.map(m=>[have.filter(t=>ings(m).replace(/น้ำปลา|ไข่ไก่/g,x=>x==="น้ำปลา"?"":"ไข่").includes(t)).length,m]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5);
+  $("suggest").replaceChildren(...top.map(([n,m])=>{const b=el("button",m[0]+" (ตรง "+n+" อย่าง)");b.type="button";b.onclick=()=>{$("card").hidden=false;show(m);$("card").scrollIntoView()};return b}));
+};
+const night=on=>{document.body.classList.toggle("night",on);$("night").textContent=on?"☀️ กลางวัน":"🌙 กลางคืน"};
+night(load("night",false));
+$("night").onclick=()=>{const on=!document.body.classList.contains("night");night(on);save("night",on)};
+setInterval(()=>$("boil").hidden=!document.querySelector(".timer.on"),300);
+badges();say("สวัสดี! วันนี้กินอะไรดี");
+
+function counterMenu(){
+  const c=$("cat").value;
+  $("menu").replaceChildren(...M.filter(m=>!c||m[4]===c).map(m=>{const b=el("button",m[0]);b.type="button";b.onclick=()=>{if($("go").disabled)return;show(m);$("card").scrollIntoView({behavior:"smooth"})};return b}));
+  [...$("tags").children].forEach(b=>b.setAttribute("aria-pressed",b.value===c));
+}
+for(const o of $("cat").options){const b=el("button",o.textContent);b.type="button";b.value=o.value;b.onclick=()=>{if($("go").disabled)return;$("cat").value=b.value;counterMenu()};$("tags").append(b)}
+$("cat").addEventListener("change",counterMenu);
+counterMenu();
+
+spin=(list,win)=>{
+  const s=$("slot"),lock=v=>["go","pick","cat","kind","meal","noPork","noSea","onlyFav","fav"].forEach(i=>$(i).disabled=v);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){s.hidden=true;show(win);return}
+  const clean=m=>m[0].replace(/^\d+\. /,""),any=()=>list[Math.floor(Math.random()*list.length)];
+  const names=Array.from({length:30},any);names[27]=win;
+  const reel=el("div"),strip=el("div"),fire=el("div"),burner=el("div"),knob=el("div"),gas=el("span","กำลังบิดเตา… แชะ!");
+  reel.id="reel";strip.id="strip";fire.id="fire";burner.id="burner";knob.id="knob";gas.id="gas";
+  names.forEach(m=>strip.append(el("div",clean(m))));
+  for(let i=0;i<9;i++)fire.append(el("i"));
+  reel.append(strip);s.replaceChildren(reel,fire,burner,gas);
+  lock(true);$("card").hidden=true;s.hidden=false;s.className="";s.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(()=>s.classList.add("on"),50);
+  setTimeout(()=>{
+    s.classList.add("lit");sfx("sizzle");gas.textContent="ไฟติดแล้ว กำลังสุ่มเมนู…";
+    strip.style.transition="transform 2.6s cubic-bezier(.15,.7,.2,1)";
+    strip.style.transform="translateY("+(-26*48)+"px)";
+  },600);
+  setTimeout(()=>{sfx("ding");gas.textContent="ได้แล้ว! "+clean(win)},3300);
+  setTimeout(()=>{lock(false);s.hidden=true;show(win);$("card").scrollIntoView({behavior:"smooth"})},4400);
+};
+
+function plop(){
+  if(!$("sound").checked)return;
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+    o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(110,t+.18);
+    g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.2)}catch(e){}
+}
+ready=()=>{
+  const all=[...$("body").querySelectorAll("input")],n=all.filter(c=>c.checked).length,done=n===all.length&&n>0,pot=$("pot"),knob=$("ignite");
+  $("bar").max=all.length||1;$("bar").value=n;
+  if(pot&&knob){
+    if(!done)pot.classList.remove("lit");
+    const lit=pot.classList.contains("lit");
+    $("ready").classList.toggle("lit",lit);
+    knob.disabled=!done||lit;
+    pot.textContent=lit?"พร้อมปรุงแล้ว! 🍳":done?"ครบแล้ว! บิดจุดเตาเลย 👇":"ลากมาใส่หม้อ หรือแตะรูป";
+    if(n>+(pot.dataset.n||0)){
+      plop();pot.classList.remove("drop");void pot.offsetWidth;pot.classList.add("drop");
+    }
+    pot.dataset.n=n;
+    $("count").textContent=lit?"ไฟติดแล้ว ลุยเลย! 🎉":done?"วัตถุดิบครบแล้ว รอจุดเตา":"มีวัตถุดิบแล้ว "+n+" จาก "+all.length;
+  }
+  full=done;
+};
+</script>
+</body>
+</html>
